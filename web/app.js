@@ -522,38 +522,75 @@
     savePendingQueue(queue);
   }
 
-  let syncingPending = false;
-  async function flushPendingUploads() {
-    if (syncingPending || state.apiBase === null || !navigator.onLine) return;
+  function removePendingUpload(localId) {
+    if (!localId) return;
     const queue = loadPendingQueue();
-    if (queue.length === 0) return;
+    const next = queue.filter((item) => item.local_id !== localId);
+    if (next.length !== queue.length) savePendingQueue(next);
+  }
 
-    syncingPending = true;
-    const remaining = [];
-    let syncedCount = 0;
+  function promoteLocalSampleId(cid, localId, serverSampleId) {
+    if (!serverSampleId) return;
+    const k = String(cid);
+    const cache = loadLocalCache();
+    const list = Array.isArray(cache.samples_by_class[k]) ? cache.samples_by_class[k] : [];
+    for (const item of list) {
+      if (item.sample_id === localId) item.sample_id = serverSampleId;
+    }
+    if (cache.latest[k] && cache.latest[k].sample_id === localId) {
+      cache.latest[k].sample_id = serverSampleId;
+    }
+    persistLocalCache(cache);
 
-    for (const item of queue) {
-      try {
-        const res = await fetch(`${state.apiBase}/api/samples`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(item.payload),
-        });
-        if (!res.ok) throw new Error("retry failed");
-        // Drop the temporary offline loc_* copy once confirmed on server
-        deleteLocalSample(item.payload.class_id, item.local_id);
-        syncedCount++;
-      } catch {
-        remaining.push(item);
+    // Promote in-memory state.stats silently (zero canvas/UI disruption!)
+    if (state.stats && state.stats.samples_by_class && Array.isArray(state.stats.samples_by_class[k])) {
+      for (const item of state.stats.samples_by_class[k]) {
+        if (item.sample_id === localId) item.sample_id = serverSampleId;
+      }
+      if (state.stats.latest && state.stats.latest[k] && state.stats.latest[k].sample_id === localId) {
+        state.stats.latest[k].sample_id = serverSampleId;
       }
     }
+  }
 
-    savePendingQueue(remaining);
-    syncingPending = false;
+  let syncingPending = false;
+  let retryTimer = null;
+  async function flushPendingUploads() {
+    if (syncingPending || state.apiBase === null) return;
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+    if (loadPendingQueue().length === 0) return;
 
-    if (syncedCount > 0) {
-      await refreshStats();
-      showToast(`${toFaNum(syncedCount)} نمونه آفلاین با سرور همگام شد`);
+    syncingPending = true;
+    clearTimeout(retryTimer);
+
+    try {
+      while (true) {
+        const queue = loadPendingQueue();
+        if (queue.length === 0) break;
+        const head = queue[0];
+        const bodyStr = JSON.stringify(head.payload);
+
+        try {
+          const res = await fetch(`${state.apiBase}/api/samples`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: bodyStr,
+            keepalive: bodyStr.length < 48000,
+          });
+          if (!res.ok) throw new Error(`HTTP_${res.status}`);
+          const savedData = await res.json().catch(() => ({}));
+          removePendingUpload(head.local_id);
+          if (savedData.sample_id) {
+            promoteLocalSampleId(head.payload.class_id, head.local_id, savedData.sample_id);
+          }
+        } catch {
+          // Network hiccup: pause cleanly and retry automatically in background
+          retryTimer = setTimeout(() => { flushPendingUploads(); }, 8000);
+          break;
+        }
+      }
+    } finally {
+      syncingPending = false;
     }
   }
 
@@ -1335,30 +1372,26 @@
   async function executeDeleteSample() {
     if (!state.pendingDelete) return;
     const { classId, sampleId } = state.pendingDelete;
-    const yesBtn = $("btn-confirm-yes");
-    yesBtn.disabled = true;
 
-    // 1. Delete immediately from local browser cache
+    // 1. Instant optimistic local delete + cancel pending upload if still queued
     deleteLocalSample(classId, sampleId);
-
-    // 2. Delete from backend API if synced sample & server available
-    if (state.apiBase !== null && sampleId && !String(sampleId).startsWith("loc_")) {
-      try {
-        await fetch(
-          `${state.apiBase}/api/samples/${encodeURIComponent(sampleId)}?writer_id=${encodeURIComponent(state.writerId)}`,
-          { method: "DELETE" }
-        );
-      } catch {
-        // Offline fallback already removed from local cache
-      }
-    }
+    removePendingUpload(sampleId);
+    state.stats = mergeStatsWithLocal(buildEmptyStats(state.spec), false);
 
     closeDeleteConfirm();
-    await refreshStats();
+    updateStudioPrompt();
     if (!$("sheet-backdrop").hidden && !$("sheet-panel-menu").hidden) {
       renderMatrix();
     }
     showToast("نمونه حذف شد — می‌تونی جدید بکشی");
+
+    // 2. Fire-and-forget background DELETE to server if synced
+    if (state.apiBase !== null && sampleId && !String(sampleId).startsWith("loc_")) {
+      fetch(
+        `${state.apiBase}/api/samples/${encodeURIComponent(sampleId)}?writer_id=${encodeURIComponent(state.writerId)}`,
+        { method: "DELETE", keepalive: true }
+      ).catch(() => {});
+    }
   }
 
   function updateDockState() {
@@ -1425,12 +1458,15 @@
     }
   }
 
-  async function handleNextOrSave() {
+  let savingAdvanceLock = false;
+  function handleNextOrSave() {
+    if (savingAdvanceLock) return;
     if (state.fittedStrokes.length === 0 || state.rawStrokes.length === 0) {
       selectClassAnimated(state.currentIndex + 1, true);
       return;
     }
 
+    savingAdvanceLock = true;
     const prevCovered = state.stats ? state.stats.covered_classes : 0;
     const cls = state.spec.classes[state.currentIndex];
     const writer = ($("sheet-writer-input").value || localStorage.getItem("qalam_writer") || "کاربر").trim();
@@ -1468,51 +1504,23 @@
       pointer: state.pointerType,
     };
 
-    $("btn-next-save").disabled = true;
-    const finishSaveUI = () => {
-      const flash = $("saved-flash");
-      flash.classList.add("is-shown");
-      setTimeout(() => {
-        flash.classList.remove("is-shown");
-        $("btn-next-save").disabled = false;
-        selectClassAnimated(state.currentIndex + 1, true);
-        maybeCelebrateCompletion(prevCovered);
-      }, 220);
-    };
+    // 1. Instant 0ms Local-First Cache + Persistent Background Upload Queue!
+    saveLocalSample(cls.id, localSample);
+    enqueuePendingUpload(localSample.sample_id, uploadPayload);
+    state.stats = mergeStatsWithLocal(state.stats || buildEmptyStats(state.spec), false);
 
-    if (state.apiBase === null) {
-      saveLocalSample(cls.id, localSample);
-      enqueuePendingUpload(localSample.sample_id, uploadPayload);
-      state.stats = mergeStatsWithLocal(buildEmptyStats(state.spec), false);
-      updateStudioPrompt();
-      finishSaveUI();
-      return;
-    }
+    // 2. Kick off non-blocking background upload immediately (ZERO network wait for the user!)
+    flushPendingUploads();
 
-    try {
-      // Sync step-by-step to server tagged with THIS user's writer_id + writer name
-      const res = await fetch(`${state.apiBase}/api/samples`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(uploadPayload),
-      });
-      if (!res.ok) throw new Error("save failed");
-      const savedData = await res.json().catch(() => ({}));
-      if (savedData.sample_id) localSample.sample_id = savedData.sample_id;
-      saveLocalSample(cls.id, localSample);
-
-      await refreshStats();
-      finishSaveUI();
-      // Opportunistically flush any earlier offline-queued samples too
-      flushPendingUploads();
-    } catch {
-      // Network hiccup: preserve locally AND queue for automatic background retry!
-      saveLocalSample(cls.id, localSample);
-      enqueuePendingUpload(localSample.sample_id, uploadPayload);
-      state.stats = mergeStatsWithLocal(state.stats, false);
-      updateStudioPrompt();
-      finishSaveUI();
-    }
+    // 3. Snappy checkmark feedback -> immediately glide to next glyph
+    const flash = $("saved-flash");
+    flash.classList.add("is-shown");
+    setTimeout(() => {
+      flash.classList.remove("is-shown");
+      savingAdvanceLock = false;
+      selectClassAnimated(state.currentIndex + 1, true);
+      maybeCelebrateCompletion(prevCovered);
+    }, 150);
   }
 
   // ---------------------------------------------------------------------------
@@ -2051,43 +2059,59 @@
     updateStudioPrompt();
   }
 
+  async function syncBackendInBackground(candidateApi) {
+    if (candidateApi === null) return;
+    try {
+      const probeUrl = candidateApi === "" ? "./api/spec" : `${candidateApi}/api/health`;
+      const r = await fetch(probeUrl);
+      if (r.ok && (r.headers.get("content-type") || "").includes("json")) {
+        const data = await r.json();
+        if (data.classes && data.lan_urls) {
+          state.spec.lan_urls = data.lan_urls;
+        }
+        state.apiBase = candidateApi;
+      } else {
+        return;
+      }
+    } catch {
+      return;
+    }
+
+    // 1. Drain any pending offline uploads first so server has the latest user strokes
+    await flushPendingUploads();
+
+    // 2. Silently hydrate stats from server (covers cross-clear recovery without blocking UI!)
+    try {
+      const serverStats = await fetch(`${state.apiBase}/api/stats?writer_id=${encodeURIComponent(state.writerId)}`).then((r) => r.json());
+      state.stats = mergeStatsWithLocal(serverStats, true);
+      if (!state.activeStroke) {
+        updateStudioPrompt();
+        if (!$("welcome-back-shell").classList.contains("is-hidden")) {
+          const writer = localStorage.getItem("qalam_writer") || "دوست من";
+          const covered = state.stats.covered_classes;
+          const total = state.spec.total_classes;
+          $("wb-subtitle").textContent = covered > 0
+            ? `خوش برگشتی ${writer} · تا الان ${toFaNum(covered)} از ${toFaNum(total)} رسم ثبت شده — از ادامه مسیر شروع می‌کنیم.`
+            : `خوش برگشتی ${writer} · هر وقت آماده‌ای، شروع کنیم به نوشتن!`;
+        }
+      }
+    } catch {
+      // Local cache remains authoritative offline
+    }
+  }
+
   async function boot() {
     state.writerId = getOrCreateWriterId();
     const candidateApi = resolveConfiguredApiBase();
+    state.apiBase = candidateApi;
 
-    // Always load canonical 75-class spec locally first (instant on both GitHub Pages & localhost!)
-    let specRes = await fetch("./spec.json").then((r) => r.json());
-
-    // Probe backend API: local Python (/api/spec) OR remote Cloudflare Worker (/api/health)
-    if (candidateApi !== null) {
-      try {
-        const probeUrl = candidateApi === "" ? "./api/spec" : `${candidateApi}/api/health`;
-        const r = await fetch(probeUrl);
-        if (r.ok && (r.headers.get("content-type") || "").includes("json")) {
-          const data = await r.json();
-          if (data.classes) specRes = data; // local Python returns LAN URLs too
-          state.apiBase = candidateApi;
-        }
-      } catch {
-        state.apiBase = null;
-      }
-    }
-
+    // Instant UI startup from local spec.json + browser cache (ZERO wait on remote API!)
+    const specRes = await fetch("./spec.json").then((r) => r.json());
     state.spec = specRes;
     state.byKey = {};
     for (const c of specRes.classes) state.byKey[c.key] = c;
 
-    let baseStats = buildEmptyStats(specRes);
-    let serverOk = false;
-    if (state.apiBase !== null) {
-      try {
-        baseStats = await fetch(`${state.apiBase}/api/stats?writer_id=${encodeURIComponent(state.writerId)}`).then((r) => r.json());
-        serverOk = true;
-      } catch {
-        state.apiBase = null;
-      }
-    }
-    state.stats = mergeStatsWithLocal(baseStats, serverOk);
+    state.stats = mergeStatsWithLocal(buildEmptyStats(specRes), false);
 
     const savedWriter = localStorage.getItem("qalam_writer");
     if (savedWriter) {
@@ -2099,11 +2123,6 @@
     state.currentIndex = firstEmpty >= 0 ? firstEmpty : 0;
     updateStudioPrompt();
 
-    // Auto-retry any offline-queued samples on boot if backend is reachable
-    if (state.apiBase !== null) {
-      flushPendingUploads();
-    }
-
     // First visit -> Apple Hello Onboarding; Returning visit -> "همه چی آماده‌ست، بریم؟"
     if (localStorage.getItem("qalam_onb_done") === "1") {
       showWelcomeBackScreen();
@@ -2111,6 +2130,9 @@
       $("onboarding-shell").classList.remove("is-hidden");
       setOnbStep(0);
     }
+
+    // Background sync with Cloudflare Worker / local Python server (never blocks UI!)
+    syncBackendInBackground(candidateApi);
   }
 
   function bindEvents() {
