@@ -1688,95 +1688,159 @@
     }
   }
 
+  let posterBgPromise = null;
+  function loadPosterBg() {
+    if (!posterBgPromise) {
+      posterBgPromise = new Promise((resolve) => {
+        const img = new Image();
+        img.decoding = "async";
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = "./assets/poster-bg.jpg";
+      });
+    }
+    return posterBgPromise;
+  }
+
+  function hasAllGlyphsForPhrase(text) {
+    if (!window.QalamShaper || !state.byKey || !state.stats) return false;
+    const tokens = window.QalamShaper.shapePersian(text, state.byKey);
+    let glyphCount = 0;
+    for (const tok of tokens) {
+      if (tok.type !== "glyph") continue;
+      glyphCount++;
+      const latest = state.stats.latest[String(tok.class_id)];
+      const raw = latest && ((latest.raw_strokes && latest.raw_strokes.length) || (latest.ctrl_strokes && latest.ctrl_strokes.length) || latest.ctrl);
+      if (!raw) return false;
+    }
+    return glyphCount > 0;
+  }
+
   async function renderShareCardCanvas() {
-    // Crisp 1080x1350 (4:5) Gallery Postcard matching active Light OR Obsidian Dark Theme!
+    // Crisp 1080x1440 (3:4) Apple Keynote Obsidian 3D Share Poster!
     const canvas = $("share-card-canvas");
-    const W = 1080, H = 1350;
+    const W = 1080, H = 1440;
     canvas.width = W;
     canvas.height = H;
     const ctx = canvas.getContext("2d");
-    const pal = getCanvasPalette();
 
-    // 1. Outer Frame & Gallery Card
-    ctx.fillStyle = pal.cardOuter;
+    if (document.fonts && document.fonts.ready) {
+      try { await document.fonts.ready; } catch { /* ignore */ }
+    }
+    const bgImg = await loadPosterBg();
+
+    // 1. Seamless Matte Obsidian Base + Bespoke 3D Fountain Nib & Sapphire Wave Artwork
+    ctx.fillStyle = "#181a20";
     ctx.fillRect(0, 0, W, H);
+    if (bgImg) {
+      ctx.drawImage(bgImg, 0, 0, W, H);
+    }
 
     const roundRect = (x, y, w, h, r) => {
       ctx.beginPath();
       ctx.roundRect(x, y, w, h, r);
     };
 
-    ctx.fillStyle = pal.cardBg;
-    roundRect(56, 56, W - 112, H - 112, 44);
-    ctx.fill();
-    ctx.strokeStyle = pal.cardBorder;
+    // Subtle hairline editorial outer frame
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
     ctx.lineWidth = 2;
+    roundRect(36, 36, W - 72, H - 72, 42);
     ctx.stroke();
 
-    // 2. Top Brand Header
-    ctx.fillStyle = pal.cardAccent;
-    ctx.font = '600 32px "Dastkhat", "Noto Sans Arabic", sans-serif';
+    // 2. Top Band (y = 0..275): Brand Kicker + Dastkhat Display Title
+    ctx.direction = "rtl";
     ctx.textAlign = "center";
-    ctx.fillText("قلم‌نگار · هوش مصنوعی دستخط فارسی", W / 2, 168);
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = "#78b8ff";
+    ctx.font = '600 28px "Dastkhat", "Noto Sans Arabic", sans-serif';
+    ctx.fillText("پروژه هوش مصنوعی دستخط فارسی", W / 2, 132);
 
-    const writer = ($("sheet-writer-input").value || localStorage.getItem("qalam_writer") || "دوست من").trim();
-    ctx.fillStyle = pal.cardInk;
-    ctx.font = '700 64px "Dastkhat", "Noto Sans Arabic", sans-serif';
-    ctx.fillText(`دستخط واقعیِ ${writer}`, W / 2, 258);
+    ctx.fillStyle = "#fcfcfc";
+    ctx.font = '700 84px "Dastkhat", "Noto Sans Arabic", sans-serif';
+    ctx.fillText("قلم‌نگار", W / 2, 224);
 
+    // 3. Upper-middle (y = 280..680): Completely unobstructed 3D titanium nib + sapphire ink wave!
+
+    // 4. Lower-middle (y = 700..1030): Live Phrase (Real Handwriting if complete, else crisp Dastkhat!)
+    const phrase = ($("card-phrase-input").value || "با دستخط خودت بنویس").trim() || "با دستخط خودت بنویس";
+    const useHandwriting = hasAllGlyphsForPhrase(phrase);
+    const writer = ($("sheet-writer-input").value || localStorage.getItem("qalam_writer") || "").trim();
     const covered = state.stats ? state.stats.covered_classes : 0;
     const total = state.spec ? state.spec.total_classes : 75;
-    ctx.fillStyle = pal.cardInk2;
-    ctx.font = '400 34px "Dastkhat", "Noto Sans Arabic", sans-serif';
-    ctx.fillText(`${toFaNum(covered)} از ${toFaNum(total)} رسم پایه فارسی ثبت شده`, W / 2, 322);
 
-    // 3. Centerpiece Handwriting Showcase Stage
-    ctx.fillStyle = pal.cardStageBg;
-    roundRect(112, 392, W - 224, 520, 36);
-    ctx.fill();
-    ctx.strokeStyle = pal.cardBorder;
-    ctx.lineWidth = 2;
+    if (useHandwriting) {
+      await drawStitchedPhraseOnCtx(
+        ctx,
+        phrase,
+        { x: 96, y: 700, w: W - 192, h: 250, padX: 44, center: true },
+        { inkColor: "#fcfcfc", ghostColor: "rgba(252,252,252,0.16)", baseColor: "rgba(255,255,255,0.12)", lineWidth: 8.5 }
+      );
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#9a9ea8";
+      ctx.font = '400 28px "Dastkhat", "Noto Sans Arabic", sans-serif';
+      const sub = writer && writer !== "دوست من"
+        ? `نوشته‌شده با دستخط واقعیِ ${writer} · ${toFaNum(covered)} از ${toFaNum(total)} رسم`
+        : `نوشته‌شده با دستخط واقعی · ${toFaNum(covered)} از ${toFaNum(total)} رسم`;
+      ctx.fillText(sub, W / 2, 996);
+    } else {
+      // Auto-fit crisp Dastkhat display typography cleanly inside the poster width
+      let fontSize = 68;
+      ctx.font = `700 ${fontSize}px "Dastkhat", "Noto Sans Arabic", sans-serif`;
+      while (fontSize > 38 && ctx.measureText(phrase).width > W - 180) {
+        fontSize -= 4;
+        ctx.font = `700 ${fontSize}px "Dastkhat", "Noto Sans Arabic", sans-serif`;
+      }
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#fcfcfc";
+      ctx.fillText(phrase, W / 2, 854);
+
+      ctx.fillStyle = "#9a9ea8";
+      ctx.font = '400 30px "Dastkhat", "Noto Sans Arabic", sans-serif';
+      const caption = covered > 0 && writer && writer !== "دوست من"
+        ? `${writer} در آموزش دستخط طبیعی فارسی مشارکت کرد (${toFaNum(covered)} از ${toFaNum(total)} رسم)`
+        : "در آموزش اولین مدل سبک دستخط طبیعی فارسی شریک شو";
+      ctx.fillText(caption, W / 2, 932);
+    }
+
+    // 5. Bottom Footer (y = 1070..1364): Hairline Divider + Crisp Scannable QR + Invite Copy
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.10)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(96, 1068);
+    ctx.lineTo(W - 96, 1068);
     ctx.stroke();
 
-    const phrase = ($("card-phrase-input").value || "سلام دنیا").trim() || "سلام دنیا";
-    await drawStitchedPhraseOnCtx(
-      ctx,
-      phrase,
-      { x: 112, y: 392, w: W - 224, h: 520, padX: 64, center: true },
-      { inkColor: pal.ink, ghostColor: pal.stitchGhost, baseColor: pal.stitchBase, lineWidth: 9.5 }
-    );
-
-    // 4. Bottom Footer: Invite Copy + Crisp Scannable QR Code (always crisp dark on white for instant scan!)
     const url = getShareUrl();
-    const qrSize = 200;
-    const qrX = 128;
-    const qrY = H - 344;
+    const qrSize = 206;
+    const qrX = 112;
+    const qrY = 1130;
 
     if (window.QalamQR) {
       const qrOff = document.createElement("canvas");
-      window.QalamQR.drawQRToCanvas(qrOff, url, { size: qrSize, fg: "#1d1d1f", bg: "#ffffff", quiet: 2 });
+      window.QalamQR.drawQRToCanvas(qrOff, url, { size: qrSize, fg: "#14161b", bg: "#ffffff", quiet: 2 });
       ctx.fillStyle = "#ffffff";
-      roundRect(qrX - 14, qrY - 14, qrSize + 28, qrSize + 28, 24);
+      roundRect(qrX - 16, qrY - 16, qrSize + 32, qrSize + 32, 26);
       ctx.fill();
-      ctx.strokeStyle = pal.cardBorder;
-      ctx.lineWidth = 2;
-      ctx.stroke();
       ctx.drawImage(qrOff, qrX, qrY, qrSize, qrSize);
     }
 
+    ctx.direction = "rtl";
     ctx.textAlign = "right";
-    ctx.fillStyle = pal.cardInk;
-    ctx.font = '700 40px "Dastkhat", "Noto Sans Arabic", sans-serif';
-    ctx.fillText("تو هم با خط خودت بنویس!", W - 124, qrY + 62);
+    ctx.fillStyle = "#fcfcfc";
+    ctx.font = '700 42px "Dastkhat", "Noto Sans Arabic", sans-serif';
+    ctx.fillText("تو هم با خط خودت بنویس!", W - 104, qrY + 56);
 
-    ctx.fillStyle = pal.cardInk2;
+    ctx.fillStyle = "#9a9ea8";
     ctx.font = '400 30px "Dastkhat", "Noto Sans Arabic", sans-serif';
-    ctx.fillText("کد QR رو اسکن کن و در آموزش مدل", W - 124, qrY + 116);
-    ctx.fillText("دستخط طبیعی فارسی شریک شو.", W - 124, qrY + 160);
+    ctx.fillText("کد QR رو اسکن کن و فقط در چند دقیقه", W - 104, qrY + 114);
+    ctx.fillText("نمونه دستخط خودت رو ثبت کن.", W - 104, qrY + 158);
 
-    ctx.fillStyle = pal.cardAccent;
+    ctx.direction = "ltr";
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#78b8ff";
     ctx.font = '600 24px "SF Mono", "JetBrains Mono", monospace';
-    ctx.fillText(url.replace(/^https?:\/\//, ""), W - 124, qrY + 210);
+    ctx.fillText(url.replace(/^https?:\/\//, ""), W - 104, qrY + 214);
+    ctx.direction = "rtl";
   }
 
   function getCustomMarkStrokes(markKey) {
