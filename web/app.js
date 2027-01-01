@@ -333,13 +333,15 @@
     }, 220);
   }
 
+  const DEFAULT_CLOUD_API = "https://qalamnegar-api.aminmadani112.workers.dev";
+
   function resolveConfiguredApiBase() {
     const param = new URLSearchParams(window.location.search).get("api");
     if (param) return param.replace(/\/+$/, "");
     if (window.QALAM_API_URL) return String(window.QALAM_API_URL).replace(/\/+$/, "");
-    // On localhost / LAN IP, probe same-origin backend; on github.io default to static unless configured
+    // On GitHub Pages -> connect directly to live Cloudflare Worker + D1 collector!
     const host = window.location.hostname;
-    if (host.endsWith(".github.io")) return null;
+    if (host.endsWith(".github.io")) return DEFAULT_CLOUD_API;
     return "";
   }
 
@@ -1017,6 +1019,7 @@
         body: JSON.stringify({
           writer_id: state.writerId,
           class_id: cls.id,
+          key: cls.key,
           writer,
           strokes: state.rawStrokes,
           ctrl: state.fittedStrokes[0],
@@ -1487,24 +1490,23 @@
   async function boot() {
     state.writerId = getOrCreateWriterId();
     const candidateApi = resolveConfiguredApiBase();
-    let specRes = null;
 
-    // Probe live backend if configured/local; fall back gracefully to static ./spec.json (GitHub Pages!)
+    // Always load canonical 75-class spec locally first (instant on both GitHub Pages & localhost!)
+    let specRes = await fetch("./spec.json").then((r) => r.json());
+
+    // Probe backend API: local Python (/api/spec) OR remote Cloudflare Worker (/api/health)
     if (candidateApi !== null) {
       try {
-        const r = await fetch(`${candidateApi}/api/spec`);
+        const probeUrl = candidateApi === "" ? "./api/spec" : `${candidateApi}/api/health`;
+        const r = await fetch(probeUrl);
         if (r.ok && (r.headers.get("content-type") || "").includes("json")) {
-          specRes = await r.json();
+          const data = await r.json();
+          if (data.classes) specRes = data; // local Python returns LAN URLs too
           state.apiBase = candidateApi;
         }
       } catch {
         state.apiBase = null;
       }
-    }
-
-    if (!specRes) {
-      state.apiBase = null;
-      specRes = await fetch("./spec.json").then((r) => r.json());
     }
 
     state.spec = specRes;

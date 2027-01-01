@@ -1,0 +1,14 @@
+name = "qalamnegar-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "qalamnegar-db"
+database_id = "b3dc6f30-d76b-4862-8a5f-146e0ada6357"
