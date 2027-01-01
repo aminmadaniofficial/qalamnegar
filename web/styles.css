@@ -37,15 +37,22 @@
   --canvas: #ffffff;
   --parchment: #f5f5f7;
   --pearl: #fafafc;
+  --surface-hover: #ebebf0;
+  --border-hover: #c7c7cc;
   --ink: #1d1d1f;
   --ink-2: #59595e;           /* 6.95:1 on #fff, 6.38:1 on #f5f5f7 */
   --ink-3: #86868b;           /* Decorative / icons only */
   --hairline: #e5e5ea;
   --separator: rgba(29, 29, 31, 0.10);
+  --demo-line: #d2d2d7;
+  --dot-inactive: #d2d2d7;
 
-  /* Single Interactive Accent: Apple Action Blue */
+  /* Primary Action & Interactive Accent */
+  --primary-bg: #0071ec;      /* 4.59:1 with #fff */
+  --primary-ink: #ffffff;
   --blue: #007aff;
-  --blue-fill: #0071ec;       /* 4.59:1 with #fff */
+  --blue-fill: #0071ec;
+  --blue-dot: #0071ec;
   --blue-text: #0062ce;       /* 5.77:1 on #fff */
   --blue-focus: #0071e3;
 
@@ -56,25 +63,91 @@
   --orange-dot: #ff9500;
   --teal: #006c7a;            /* 5.71:1 on #fafafc */
   --teal-dot: #009fb3;
-  --red-fill: #d70015;        /* 5.38:1 with #fff (Apple destructive red) */
+  --red-fill: #d70015;        /* 5.38:1 with #fff */
   --red-tint: rgba(215, 0, 21, 0.10);
   --amber-bg: #fff8eb;
   --amber-border: #edd3a0;
-  --amber-ink: #5c3a00;       /* 9.4:1 on #fff8eb */
+  --amber-ink: #5c3a00;       /* 9.65:1 on #fff8eb */
 
   /* Frosted Functional Glass (Toolbar, Dock only) */
   --glass-bg: rgba(255, 255, 255, 0.78);
   --glass-border: rgba(29, 29, 31, 0.09);
   --glass-highlight: rgba(255, 255, 255, 0.92);
+  --backdrop-scrim: rgba(29, 29, 31, 0.30);
+  --toast-bg: #1d1d1f;
+  --toast-ink: #ffffff;
+  --alert-shadow: 0 22px 54px rgba(29, 29, 31, 0.16);
+  --hero-drop: drop-shadow(0 18px 26px rgba(24, 26, 32, 0.14));
 
   /* Typography */
   --font-persian: "Dastkhat", "Noto Sans Arabic", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "SF Mono", "JetBrains Mono", "DejaVu Sans Mono", ui-monospace, monospace;
 
-  /* Motion Curves (Emil Kowalski + Apple HIG) */
+  /* Motion Curves (Video-Signature Velvet Blur-Dissolve + Apple Spring) */
+  --ease-velvet: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* ========================================================================= */
+/* OBSIDIAN DARK MODE — Exact Sampled Palette from Reference Video           */
+/* Ground #181a20 · Slate #22252d · Hairline #34363c · Chalk White CTA #fcfcfc */
+/* ========================================================================= */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --canvas: #181a20;          /* Exact video obsidian ground */
+  --parchment: #22252d;       /* Elevated matte slate surface */
+  --pearl: #1e2128;           /* Calm obsidian paper stage */
+  --surface-hover: #2c2f38;
+  --border-hover: #454854;
+  --ink: #fcfcfc;             /* 16.95:1 on #181a20 */
+  --ink-2: #9a9ea8;           /* 6.48:1 on #181a20, 5.71:1 on #22252d */
+  --ink-3: #5c5e62;           /* Exact sampled video muted tone */
+  --hairline: #30333c;
+  --separator: rgba(255, 255, 255, 0.08);
+  --demo-line: #34363c;
+  --dot-inactive: #3d4049;
+
+  /* Pure Chalk-White Pill CTA with Deep Obsidian Ink (Exact video button!) */
+  --primary-bg: #fcfcfc;      /* 17.64:1 with #14161b */
+  --primary-ink: #14161b;
+  --blue: #78b8ff;
+  --blue-fill: #fcfcfc;
+  --blue-dot: #5aa9ff;
+  --blue-text: #78b8ff;       /* 8.36:1 on #181a20 */
+  --blue-focus: #8bc2ff;
+
+  /* Functional Canvas Geometry Signals (Dark-Tuned High Contrast) */
+  --green: #4ade80;           /* 9.25:1 on #1e2128 */
+  --green-dot: #38d66b;
+  --orange: #ffb347;          /* 9.05:1 on #1e2128 */
+  --orange-dot: #ffae42;
+  --teal: #38d9eb;            /* 9.43:1 on #1e2128 */
+  --teal-dot: #38d9eb;
+  --red-fill: #d92d20;        /* 4.83:1 with #ffffff */
+  --red-tint: rgba(217, 45, 32, 0.18);
+  --amber-bg: #262118;
+  --amber-border: #4a3c22;
+  --amber-ink: #f2d59b;       /* 11.25:1 on #262118 */
+
+  /* Frosted Dark Obsidian Glass */
+  --glass-bg: rgba(24, 26, 32, 0.80);
+  --glass-border: rgba(255, 255, 255, 0.09);
+  --glass-highlight: rgba(255, 255, 255, 0.06);
+  --backdrop-scrim: rgba(7, 8, 12, 0.62);
+  --toast-bg: #fcfcfc;
+  --toast-ink: #14161b;
+  --alert-shadow: 0 26px 64px rgba(0, 0, 0, 0.55);
+  --hero-drop: drop-shadow(0 20px 34px rgba(0, 0, 0, 0.48));
+}
+
+/* Smooth View Transition cross-dissolve on Theme Switch */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 380ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 *, *::before, *::after {
@@ -97,6 +170,7 @@ html, body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
+  transition: background-color 320ms var(--ease-velvet), color 280ms var(--ease-velvet);
 }
 
 button, input, a {
@@ -155,8 +229,8 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   padding: 11px 28px;
   border: none;
   border-radius: 9999px;
-  background: var(--blue-fill);
-  color: #ffffff;
+  background: var(--primary-bg);
+  color: var(--primary-ink);
   font-size: 1.0625rem;
   font-weight: 600;
   display: inline-flex;
@@ -165,7 +239,7 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   gap: 8px;
   cursor: pointer;
   white-space: nowrap;
-  transition: transform 150ms var(--ease-out), opacity 150ms var(--ease-out), background-color 150ms ease;
+  transition: transform 150ms var(--ease-out), opacity 150ms var(--ease-out), background-color 220ms ease, color 220ms ease;
 }
 
 .btn-apple-primary:active:not(:disabled) {
@@ -276,13 +350,17 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 
 @media (hover: hover) and (pointer: fine) {
   .btn-apple-primary:hover:not(:disabled) {
-    opacity: 0.93;
+    opacity: 0.90;
   }
   .btn-apple-secondary:hover {
-    background: #ebebf0;
+    background: var(--surface-hover);
   }
   .pill-btn-quiet:hover {
-    border-color: #c7c7cc;
+    border-color: var(--border-hover);
+  }
+  .theme-toggle-btn:hover {
+    border-color: var(--border-hover);
+    background: var(--parchment);
   }
 }
 
@@ -291,8 +369,8 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   padding: 14px 40px;
   border: none;
   border-radius: 9999px;
-  background: var(--blue-fill);
-  color: #ffffff;
+  background: var(--primary-bg);
+  color: var(--primary-ink);
   font-size: 1.25rem;
   font-weight: 700;
   display: inline-flex;
@@ -301,7 +379,61 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   gap: 10px;
   cursor: pointer;
   white-space: nowrap;
-  transition: transform 160ms var(--ease-out), opacity 160ms var(--ease-out);
+  transition: transform 160ms var(--ease-out), opacity 160ms var(--ease-out), background-color 220ms ease, color 220ms ease;
+}
+
+/* Tactile Day/Night Theme Toggle with Velvet Blur-Rotate Icon Morph */
+.theme-toggle-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 9999px;
+  border: 1px solid var(--hairline);
+  background: var(--canvas);
+  color: var(--ink);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  overflow: hidden;
+  transition: transform 150ms var(--ease-out), border-color 180ms ease, background-color 220ms ease, color 220ms ease;
+}
+
+.theme-toggle-btn:active {
+  transform: scale(0.92);
+}
+
+.theme-icon {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  transition: opacity 320ms var(--ease-velvet), transform 380ms var(--ease-velvet), filter 300ms var(--ease-velvet);
+}
+
+/* Light mode shows Moon (switch to Dark); Dark mode shows Sun (switch to Light) */
+.theme-icon-sun {
+  opacity: 0;
+  transform: rotate(-40deg) scale(0.76);
+  filter: blur(4px);
+}
+
+.theme-icon-moon {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+  filter: blur(0);
+}
+
+:root[data-theme="dark"] .theme-icon-sun {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+  filter: blur(0);
+}
+
+:root[data-theme="dark"] .theme-icon-moon {
+  opacity: 0;
+  transform: rotate(40deg) scale(0.76);
+  filter: blur(4px);
 }
 
 .btn-apple-hero:active {
@@ -323,18 +455,21 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   position: fixed;
   inset: 0;
   background: var(--canvas);
-  display: grid;
-  place-items: center;
-  padding: env(safe-area-inset-top) 24px env(safe-area-inset-bottom);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: env(safe-area-inset-top) 20px env(safe-area-inset-bottom);
   z-index: 32;
   opacity: 1;
+  filter: blur(0);
   transform: scale(1);
-  transition: opacity 360ms var(--ease-spring), transform 420ms var(--ease-spring);
+  transition: opacity 380ms var(--ease-velvet), transform 440ms var(--ease-velvet), filter 340ms var(--ease-velvet), background-color 320ms var(--ease-velvet);
 }
 
 .welcome-back-shell.is-leaving {
   opacity: 0;
-  transform: scale(0.965);
+  filter: blur(6px);
+  transform: scale(0.975);
   pointer-events: none;
 }
 
@@ -342,18 +477,26 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   display: none;
 }
 
+.wb-topbar {
+  justify-content: flex-start;
+}
+
 .wb-stage {
+  flex: 1;
   width: 100%;
   max-width: 540px;
+  margin-inline: auto;
+  padding-bottom: 44px;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   text-align: center;
   gap: 16px;
 }
 
 .wb-actions {
-  margin-top: 12px;
+  margin-top: 10px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -365,18 +508,118 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   color: var(--ink-2);
 }
 
+/* Video-Signature Velvet Staggered Blur-Dissolve Entrance */
 .wb-stagger-1, .wb-stagger-2, .wb-stagger-3, .wb-stagger-4 {
   opacity: 0;
-  transform: translate3d(0, 14px, 0);
-  animation: wbRise 480ms var(--ease-spring) forwards;
+  filter: blur(7px);
+  transform: translate3d(0, 10px, 0) scale(0.985);
+  animation: velvetReveal 560ms var(--ease-velvet) forwards;
 }
 .wb-stagger-1 { animation-delay: 40ms; }
-.wb-stagger-2 { animation-delay: 110ms; }
-.wb-stagger-3 { animation-delay: 180ms; }
-.wb-stagger-4 { animation-delay: 250ms; }
+.wb-stagger-2 { animation-delay: 120ms; }
+.wb-stagger-3 { animation-delay: 200ms; }
+.wb-stagger-4 { animation-delay: 280ms; }
 
-@keyframes wbRise {
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
+@keyframes velvetReveal {
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Frameless Floating 3D Hero Sculptures (Zero Icon-in-Box Clutter!) */
+.hero-3d {
+  position: relative;
+  width: clamp(112px, 24vw, 140px);
+  height: clamp(112px, 24vw, 140px);
+  display: grid;
+  place-items: center;
+  perspective: 720px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hero-3d::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  width: 56%;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.16) 0%, rgba(0, 0, 0, 0) 72%);
+  filter: blur(4px);
+  animation: shadowBreath 5.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+:root[data-theme="dark"] .hero-3d::after {
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 72%);
+}
+
+.hero-3d img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: var(--hero-drop);
+  transform-style: preserve-3d;
+  will-change: transform;
+  animation: float3d 5.2s ease-in-out infinite;
+  transition: transform 320ms var(--ease-velvet), filter 320ms var(--ease-velvet);
+}
+
+.hero-3d-motion img {
+  animation-name: float3dAlt;
+  animation-duration: 5.8s;
+}
+
+.hero-3d-spark img {
+  animation-name: float3dSpark;
+  animation-duration: 6.2s;
+}
+
+@keyframes float3d {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0) rotateZ(-2deg) rotateY(-5deg);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) rotateZ(2.5deg) rotateY(7deg);
+  }
+}
+
+@keyframes float3dAlt {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0) rotateZ(1.5deg) rotateX(4deg) rotateY(-5deg);
+  }
+  50% {
+    transform: translate3d(0, -9px, 0) rotateZ(-2deg) rotateX(-3deg) rotateY(6deg);
+  }
+}
+
+@keyframes float3dSpark {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0) rotateZ(0deg) rotateY(-7deg) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -9px, 0) rotateZ(5deg) rotateY(8deg) scale(1.03);
+  }
+}
+
+@keyframes shadowBreath {
+  0%, 100% {
+    opacity: 0.75;
+    transform: scaleX(1);
+  }
+  50% {
+    opacity: 0.38;
+    transform: scaleX(0.76);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero-3d:hover img {
+    filter: var(--hero-drop) brightness(1.04);
+  }
 }
 
 /* ========================================================================= */
@@ -393,13 +636,15 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   padding: env(safe-area-inset-top) 20px env(safe-area-inset-bottom);
   z-index: 30;
   opacity: 1;
+  filter: blur(0);
   transform: scale(1);
-  transition: opacity 380ms var(--ease-spring), transform 420ms var(--ease-spring);
+  transition: opacity 380ms var(--ease-velvet), transform 440ms var(--ease-velvet), filter 340ms var(--ease-velvet), background-color 320ms var(--ease-velvet);
 }
 
 .onboarding-shell.is-leaving {
   opacity: 0;
-  transform: scale(0.965);
+  filter: blur(6px);
+  transform: scale(0.975);
   pointer-events: none;
 }
 
@@ -414,7 +659,7 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   margin-inline: auto;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
 }
 
 .onb-stage {
@@ -427,6 +672,7 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   place-items: center;
 }
 
+/* Video-Signature Velvet Blur-Dissolve Slide Swaps */
 .onb-slide {
   grid-area: 1 / 1;
   width: 100%;
@@ -438,21 +684,21 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   padding: 12px 8px;
   opacity: 0;
   pointer-events: none;
-  transform: translate3d(-28px, 0, 0) scale(0.975);
-  filter: blur(3px);
+  transform: translate3d(0, 10px, 0) scale(0.985);
+  filter: blur(7px);
   transition:
-    opacity 360ms var(--ease-spring),
-    transform 460ms var(--ease-spring),
-    filter 360ms var(--ease-spring);
+    opacity 360ms var(--ease-velvet),
+    transform 460ms var(--ease-velvet),
+    filter 380ms var(--ease-velvet);
 }
 
 .onb-slide.is-past {
-  transform: translate3d(28px, 0, 0) scale(0.975);
-  filter: blur(3px);
+  transform: translate3d(0, -8px, 0) scale(0.985);
+  filter: blur(6px);
   transition:
-    opacity 200ms var(--ease-drawer),
-    transform 260ms var(--ease-drawer),
-    filter 200ms var(--ease-drawer);
+    opacity 190ms var(--ease-out),
+    transform 240ms var(--ease-out),
+    filter 200ms var(--ease-out);
 }
 
 .onb-slide.is-active {
@@ -462,20 +708,21 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   filter: blur(0);
 }
 
-/* Staggered child entrances inside active slide (never scale(0)) */
+/* Staggered velvet child reveals (never scale(0)) */
 .onb-slide .stagger-1,
 .onb-slide .stagger-2,
 .onb-slide .stagger-3,
 .onb-slide .stagger-4 {
   opacity: 0;
-  transform: translate3d(0, 14px, 0);
-  transition: opacity 420ms var(--ease-spring), transform 520ms var(--ease-spring);
+  filter: blur(6px);
+  transform: translate3d(0, 10px, 0) scale(0.985);
+  transition: opacity 440ms var(--ease-velvet), transform 520ms var(--ease-velvet), filter 420ms var(--ease-velvet);
 }
 
-.onb-slide.is-active .stagger-1 { opacity: 1; transform: translate3d(0, 0, 0); transition-delay: 40ms; }
-.onb-slide.is-active .stagger-2 { opacity: 1; transform: translate3d(0, 0, 0); transition-delay: 110ms; }
-.onb-slide.is-active .stagger-3 { opacity: 1; transform: translate3d(0, 0, 0); transition-delay: 180ms; }
-.onb-slide.is-active .stagger-4 { opacity: 1; transform: translate3d(0, 0, 0); transition-delay: 240ms; }
+.onb-slide.is-active .stagger-1 { opacity: 1; filter: blur(0); transform: translate3d(0, 0, 0) scale(1); transition-delay: 40ms; }
+.onb-slide.is-active .stagger-2 { opacity: 1; filter: blur(0); transform: translate3d(0, 0, 0) scale(1); transition-delay: 110ms; }
+.onb-slide.is-active .stagger-3 { opacity: 1; filter: blur(0); transform: translate3d(0, 0, 0) scale(1); transition-delay: 185ms; }
+.onb-slide.is-active .stagger-4 { opacity: 1; filter: blur(0); transform: translate3d(0, 0, 0) scale(1); transition-delay: 255ms; }
 
 /* Signature Apple "Hello" Ribbon Stroke Animation */
 .hello-art {
@@ -619,17 +866,14 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 }
 
 .guide-num {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--canvas);
+  min-width: 24px;
   color: var(--blue-text);
   font-weight: 700;
-  font-size: 0.9375rem;
-  display: grid;
-  place-items: center;
+  font-size: 1.25rem;
+  line-height: 1.3;
+  text-align: center;
   flex-shrink: 0;
-  margin-top: 2px;
+  margin-top: 1px;
 }
 
 .guide-text h3 {
@@ -700,7 +944,7 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   padding: 0;
   border: none;
   border-radius: 9999px;
-  background: #d2d2d7;
+  background: var(--dot-inactive);
   cursor: pointer;
   transition: transform 240ms var(--ease-spring), background-color 200ms ease;
 }
@@ -720,13 +964,15 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   display: flex;
   flex-direction: column;
   opacity: 1;
+  filter: blur(0);
   transform: scale(1);
-  transition: opacity 420ms var(--ease-spring), transform 460ms var(--ease-spring);
+  transition: opacity 420ms var(--ease-velvet), transform 460ms var(--ease-velvet), filter 380ms var(--ease-velvet), background-color 320ms var(--ease-velvet);
 }
 
 .studio-shell.is-entering {
   opacity: 0;
-  transform: scale(0.985);
+  filter: blur(7px);
+  transform: translate3d(0, 8px, 0) scale(0.985);
 }
 
 .studio-shell.is-hidden {
@@ -793,7 +1039,7 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   gap: clamp(12px, 2vh, 20px);
 }
 
-/* Animated Prompt Header */
+/* Animated Prompt Header — Video-Signature Velvet Blur-Dissolve */
 .prompt-block {
   width: 100%;
   text-align: center;
@@ -802,22 +1048,22 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   align-items: center;
   gap: 6px;
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0) scale(1);
   filter: blur(0);
-  transition: opacity 260ms var(--ease-spring), transform 340ms var(--ease-spring), filter 240ms var(--ease-spring);
+  transition: opacity 340ms var(--ease-velvet), transform 400ms var(--ease-velvet), filter 320ms var(--ease-velvet);
 }
 
 .prompt-block.is-swapping-out {
   opacity: 0;
-  transform: translate3d(18px, 0, 0);
-  filter: blur(2px);
-  transition-duration: 160ms;
+  transform: translate3d(0, -6px, 0) scale(0.985);
+  filter: blur(6px);
+  transition-duration: 165ms;
 }
 
 .prompt-block.is-swapping-in {
   opacity: 0;
-  transform: translate3d(-18px, 0, 0);
-  filter: blur(2px);
+  transform: translate3d(0, 8px, 0) scale(0.985);
+  filter: blur(6px);
   transition: none;
 }
 
@@ -865,7 +1111,7 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 }
 
 .dot-green { background: var(--green-dot); }
-.dot-blue { background: var(--blue-fill); }
+.dot-blue { background: var(--blue-dot); }
 .dot-orange { background: var(--orange-dot); }
 .dot-teal { background: var(--teal-dot); }
 
@@ -881,7 +1127,10 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
-  transition: border-color 180ms ease, transform 300ms var(--ease-spring), opacity 240ms var(--ease-spring);
+  opacity: 1;
+  filter: blur(0);
+  transform: translate3d(0, 0, 0) scale(1);
+  transition: border-color 180ms ease, background-color 280ms var(--ease-velvet), transform 380ms var(--ease-velvet), opacity 320ms var(--ease-velvet), filter 300ms var(--ease-velvet);
 }
 
 .paper-stage.is-anchor-mode {
@@ -890,13 +1139,15 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 
 .paper-stage.is-swapping-out {
   opacity: 0;
-  transform: translate3d(20px, 0, 0) scale(0.985);
-  transition-duration: 160ms;
+  filter: blur(5px);
+  transform: translate3d(0, -5px, 0) scale(0.988);
+  transition-duration: 165ms;
 }
 
 .paper-stage.is-swapping-in {
   opacity: 0;
-  transform: translate3d(-20px, 0, 0) scale(0.985);
+  filter: blur(5px);
+  transform: translate3d(0, 8px, 0) scale(0.988);
   transition: none;
 }
 
@@ -932,18 +1183,20 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   width: 68px;
   height: 68px;
   border-radius: 50%;
-  background: var(--blue-fill);
-  color: #ffffff;
+  background: var(--primary-bg);
+  color: var(--primary-ink);
   display: grid;
   place-items: center;
   pointer-events: none;
   opacity: 0;
-  transform: translate(-50%, -50%) scale(0.85);
-  transition: opacity 200ms var(--ease-spring), transform 260ms var(--ease-spring);
+  filter: blur(5px);
+  transform: translate(-50%, -50%) scale(0.88);
+  transition: opacity 220ms var(--ease-velvet), transform 280ms var(--ease-velvet), filter 220ms var(--ease-velvet);
 }
 
 .saved-flash.is-shown {
   opacity: 1;
+  filter: blur(0);
   transform: translate(-50%, -50%) scale(1);
 }
 
@@ -1011,7 +1264,7 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 }
 
 .recorded-strip::-webkit-scrollbar-thumb {
-  background: rgba(29, 29, 31, 0.16);
+  background: var(--border-hover);
   border-radius: 9999px;
 }
 
@@ -1027,12 +1280,14 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   align-items: center;
   justify-content: center;
   scroll-snap-align: start;
-  transition: transform 180ms var(--ease-spring), border-color 150ms ease, opacity 180ms ease;
+  animation: velvetReveal 380ms var(--ease-velvet) both;
+  transition: transform 200ms var(--ease-velvet), border-color 150ms ease, opacity 200ms ease, filter 200ms ease;
 }
 
 .recorded-chip.is-removing {
   opacity: 0;
-  transform: scale(0.88);
+  filter: blur(4px);
+  transform: scale(0.92);
 }
 
 .recorded-chip-canvas {
@@ -1089,7 +1344,7 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 
 @media (hover: hover) and (pointer: fine) {
   .recorded-chip:hover {
-    border-color: #c7c7cc;
+    border-color: var(--border-hover);
   }
   .recorded-del-btn:hover {
     background: var(--red-fill);
@@ -1165,17 +1420,17 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 
 .dock-btn-ghost.is-armed {
   background: var(--orange);
-  color: #ffffff;
+  color: var(--primary-ink);
 }
 
 .dock-btn-ghost.is-armed-teal {
   background: var(--teal);
-  color: #ffffff;
+  color: var(--primary-ink);
 }
 
 .dock-btn-ghost.is-armed .dot-orange,
 .dock-btn-ghost.is-armed-teal .dot-teal {
-  background: #ffffff;
+  background: var(--primary-ink);
 }
 
 .dock-primary {
@@ -1197,14 +1452,16 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 .sheet-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(29, 29, 31, 0.28);
+  background: var(--backdrop-scrim);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
   display: flex;
   align-items: flex-end;
   justify-content: center;
   z-index: 50;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 260ms var(--ease-drawer);
+  transition: opacity 280ms var(--ease-velvet);
 }
 
 .sheet-backdrop.is-open {
@@ -1216,17 +1473,22 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   width: min(760px, 100%);
   max-height: 86dvh;
   background: var(--canvas);
+  border: 1px solid var(--hairline);
   border-radius: 26px 26px 0 0;
   padding: 10px 20px calc(22px + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   gap: 14px;
-  transform: translate3d(0, 100%, 0);
-  transition: transform 360ms var(--ease-drawer);
+  opacity: 0;
+  filter: blur(6px);
+  transform: translate3d(0, 28px, 0) scale(0.985);
+  transition: transform 380ms var(--ease-velvet), opacity 320ms var(--ease-velvet), filter 320ms var(--ease-velvet), background-color 280ms var(--ease-velvet);
 }
 
 .sheet-backdrop.is-open .apple-sheet {
-  transform: translate3d(0, 0, 0);
+  opacity: 1;
+  filter: blur(0);
+  transform: translate3d(0, 0, 0) scale(1);
 }
 
 @media (min-width: 760px) {
@@ -1238,7 +1500,7 @@ button:focus-visible, input:focus-visible, a:focus-visible {
     border-radius: 24px;
     max-height: 82dvh;
     padding: 18px 24px 24px;
-    transform: translate3d(0, 18px, 0) scale(0.96);
+    transform: translate3d(0, 14px, 0) scale(0.975);
   }
   .sheet-backdrop.is-open .apple-sheet {
     transform: translate3d(0, 0, 0) scale(1);
@@ -1252,7 +1514,7 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   width: 38px;
   height: 5px;
   border-radius: 9999px;
-  background: #d2d2d7;
+  background: var(--dot-inactive);
   margin-inline: auto;
 }
 
@@ -1285,6 +1547,10 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   flex-direction: column;
   gap: 14px;
   padding-bottom: 4px;
+}
+
+.sheet-body.is-velvet-in {
+  animation: velvetReveal 380ms var(--ease-velvet) both;
 }
 
 .sheet-meta-row {
@@ -1469,7 +1735,7 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 .qr-frame {
   padding: 10px;
   border-radius: 16px;
-  background: var(--canvas);
+  background: #ffffff;
   border: 1px solid var(--hairline);
   flex-shrink: 0;
   margin-inline: auto;
@@ -1654,16 +1920,16 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 .alert-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(29, 29, 31, 0.34);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  background: var(--backdrop-scrim);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   display: grid;
   place-items: center;
   padding: 20px;
   z-index: 80;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 220ms var(--ease-out);
+  transition: opacity 240ms var(--ease-velvet);
 }
 
 .alert-backdrop.is-open {
@@ -1682,12 +1948,16 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   align-items: center;
   text-align: center;
   gap: 12px;
-  box-shadow: 0 22px 54px rgba(29, 29, 31, 0.16);
-  transform: scale(0.94) translate3d(0, 10px, 0);
-  transition: transform 280ms var(--ease-spring);
+  box-shadow: var(--alert-shadow);
+  opacity: 0;
+  filter: blur(6px);
+  transform: scale(0.96) translate3d(0, 10px, 0);
+  transition: transform 320ms var(--ease-velvet), opacity 280ms var(--ease-velvet), filter 280ms var(--ease-velvet);
 }
 
 .alert-backdrop.is-open .apple-alert {
+  opacity: 1;
+  filter: blur(0);
   transform: scale(1) translate3d(0, 0, 0);
 }
 
@@ -1753,17 +2023,19 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 .toast-chip {
   padding: 9px 18px;
   border-radius: 9999px;
-  background: var(--ink);
-  color: #ffffff;
+  background: var(--toast-bg);
+  color: var(--toast-ink);
   font-size: 0.875rem;
   font-weight: 600;
   opacity: 0;
-  transform: translate3d(0, -8px, 0) scale(0.96);
-  transition: opacity 200ms var(--ease-out), transform 240ms var(--ease-spring);
+  filter: blur(5px);
+  transform: translate3d(0, -6px, 0) scale(0.97);
+  transition: opacity 240ms var(--ease-velvet), transform 300ms var(--ease-velvet), filter 240ms var(--ease-velvet);
 }
 
 .toast-chip.is-shown {
   opacity: 1;
+  filter: blur(0);
   transform: translate3d(0, 0, 0) scale(1);
 }
 
@@ -1829,8 +2101,14 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   .hello-path, .demo-stroke {
     stroke-dashoffset: 0 !important;
   }
-  .hello-dot {
+  .hello-dot,
+  .wb-stagger-1, .wb-stagger-2, .wb-stagger-3, .wb-stagger-4 {
     opacity: 1 !important;
+    filter: none !important;
     transform: none !important;
+  }
+  .hero-3d img,
+  .hero-3d::after {
+    animation: none !important;
   }
 }

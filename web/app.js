@@ -23,6 +23,116 @@
   const $ = (id) => document.getElementById(id);
   const toFaNum = (n) => String(n).replace(/\d/g, (d) => PERSIAN_DIGITS[Number(d)]);
 
+  // Theme-aware Canvas Palette (Light Apple Studio vs Obsidian Dark Video Palette)
+  function isDarkTheme() {
+    return document.documentElement.getAttribute("data-theme") === "dark";
+  }
+
+  function getCanvasPalette() {
+    if (isDarkTheme()) {
+      return {
+        ink: "#f5f6f8",
+        guideDash: "rgba(255, 255, 255, 0.08)",
+        baseline: "rgba(255, 255, 255, 0.18)",
+        baselineLabel: "rgba(255, 255, 255, 0.44)",
+        ghostRgb: "252, 252, 252",
+        ghostAlpha: 0.11,
+        ghostMarkAlpha: 0.14,
+        entryDot: "#38d66b",
+        entryText: "#4ade80",
+        entryGrad0: "rgba(74, 222, 128, 0)",
+        entryGrad1: "rgba(74, 222, 128, 0.34)",
+        exitDot: "#5aa9ff",
+        exitText: "#78b8ff",
+        aboveRing: "#ffae42",
+        aboveText: "#ffb347",
+        belowRing: "#38d9eb",
+        belowText: "#38d9eb",
+        stitchGhost: "rgba(252, 252, 252, 0.20)",
+        stitchBase: "rgba(255, 255, 255, 0.14)",
+        miniBase: "rgba(255, 255, 255, 0.13)",
+        cardOuter: "#12141a",
+        cardBg: "#181a20",
+        cardBorder: "#30333c",
+        cardStageBg: "#1e2128",
+        cardAccent: "#78b8ff",
+        cardInk: "#fcfcfc",
+        cardInk2: "#9a9ea8",
+      };
+    }
+    return {
+      ink: "#1d1d1f",
+      guideDash: "rgba(29, 29, 31, 0.08)",
+      baseline: "rgba(29, 29, 31, 0.18)",
+      baselineLabel: "rgba(29, 29, 31, 0.42)",
+      ghostRgb: "29, 29, 31",
+      ghostAlpha: 0.082,
+      ghostMarkAlpha: 0.11,
+      entryDot: "#34c759",
+      entryText: "#197a32",
+      entryGrad0: "rgba(25, 122, 50, 0)",
+      entryGrad1: "rgba(25, 122, 50, 0.30)",
+      exitDot: "#0071ec",
+      exitText: "#0062ce",
+      aboveRing: "#ff9500",
+      aboveText: "#b54700",
+      belowRing: "#009fb3",
+      belowText: "#006c7a",
+      stitchGhost: "rgba(29, 29, 31, 0.18)",
+      stitchBase: "rgba(29, 29, 31, 0.14)",
+      miniBase: "rgba(29, 29, 31, 0.12)",
+      cardOuter: "#f5f5f7",
+      cardBg: "#ffffff",
+      cardBorder: "#e5e5ea",
+      cardStageBg: "#fafafc",
+      cardAccent: "#0062ce",
+      cardInk: "#1d1d1f",
+      cardInk2: "#59595e",
+    };
+  }
+
+  function redrawAllThemeCanvases() {
+    if (state.inStudio) {
+      renderDrawCanvas();
+      renderRecordedTray();
+    }
+    const sheetOpen = !$("sheet-backdrop").hidden;
+    if (sheetOpen) {
+      if (!$("sheet-panel-menu").hidden) renderMatrix();
+      if (!$("sheet-panel-share").hidden) renderShareCardCanvas();
+      if (!$("sheet-panel-stitch").hidden) renderStitchedText();
+    }
+    if (!$("confirm-backdrop").hidden && state.pendingDelete) {
+      renderMiniGlyphCanvas($("confirm-preview-canvas"), state.pendingDelete.sampleObj, {
+        width: 132, height: 86, lineWidth: 3.1, padX: 16, padY: 12,
+      });
+    }
+  }
+
+  function syncThemeToggleButtons() {
+    const dark = isDarkTheme();
+    document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(dark));
+      btn.setAttribute("aria-label", dark ? "تغییر به حالت روز" : "تغییر به حالت شب");
+      btn.title = dark ? "تغییر به حالت روز" : "تغییر به حالت شب";
+    });
+  }
+
+  function toggleTheme() {
+    const next = isDarkTheme() ? "light" : "dark";
+    const apply = () => {
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem("qalam_theme", next); } catch { /* ignore */ }
+      syncThemeToggleButtons();
+      redrawAllThemeCanvases();
+    };
+    if (document.startViewTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.startViewTransition(apply);
+    } else {
+      apply();
+    }
+  }
+
   const state = {
     spec: null,
     byKey: {},
@@ -574,13 +684,14 @@
     const m = canvasMetrics(canvas);
     const ctx = canvas.getContext("2d");
     const cls = state.spec.classes[state.currentIndex];
+    const pal = getCanvasPalette();
 
     ctx.clearRect(0, 0, m.w, m.h);
 
     // Subtle ascender / descender guides
     ctx.save();
     ctx.setLineDash([4, 7]);
-    ctx.strokeStyle = "rgba(29, 29, 31, 0.08)";
+    ctx.strokeStyle = pal.guideDash;
     ctx.lineWidth = 1;
     const yAsc = m.oy - m.scale * 1.15;
     const yDesc = m.oy + m.scale * 0.62;
@@ -591,21 +702,21 @@
     ctx.restore();
 
     // Primary Baseline Hairline
-    ctx.strokeStyle = "rgba(29, 29, 31, 0.18)";
+    ctx.strokeStyle = pal.baseline;
     ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.moveTo(28, m.oy);
     ctx.lineTo(m.w - 28, m.oy);
     ctx.stroke();
 
-    ctx.fillStyle = "rgba(29, 29, 31, 0.42)";
+    ctx.fillStyle = pal.baselineLabel;
     ctx.font = '13px "Dastkhat", "Noto Sans Arabic", sans-serif';
     ctx.textAlign = "right";
     ctx.fillText("خط کرسی", m.w - 30, m.oy - 8);
 
     // Ghost Glyph Guide: ALWAYS dotless & sarkeshless, and fades to 0 the instant drawing starts!
     if (state.showGhost && state.ghostOpacity > 0.005) {
-      drawCleanGhostGlyph(ctx, cls, m, state.ghostOpacity);
+      drawCleanGhostGlyph(ctx, cls, m, state.ghostOpacity, pal);
     }
 
     // Compact Connection Cues (close to center so writers don't stretch letters!)
@@ -613,8 +724,8 @@
       const ex = m.w * ENTRY_X;
       ctx.save();
       const grad = ctx.createLinearGradient(ex + 54, m.oy, ex, m.oy);
-      grad.addColorStop(0, "rgba(25, 122, 50, 0)");
-      grad.addColorStop(1, "rgba(25, 122, 50, 0.30)");
+      grad.addColorStop(0, pal.entryGrad0);
+      grad.addColorStop(1, pal.entryGrad1);
       ctx.strokeStyle = grad;
       ctx.lineWidth = 3.5;
       ctx.lineCap = "round";
@@ -623,17 +734,17 @@
       ctx.lineTo(ex, m.oy);
       ctx.stroke();
       ctx.restore();
-      drawAnchor(ctx, ex, m.oy, "#34c759", "#197a32", "از راست");
+      drawAnchor(ctx, ex, m.oy, pal.entryDot, pal.entryText, "از راست");
     }
     if (cls.connect_left) {
-      drawAnchor(ctx, m.w * EXIT_X, m.oy, "#0071ec", "#0062ce", "به چپ");
+      drawAnchor(ctx, m.w * EXIT_X, m.oy, pal.exitDot, pal.exitText, "به چپ");
     }
 
     // Always render the user's EXACT smooth pen strokes (supports single-dot taps for mark_2dot/3dot!)
     const allStrokes = state.activeStroke ? [...state.rawStrokes, state.activeStroke] : state.rawStrokes;
     ctx.save();
-    ctx.strokeStyle = "#1d1d1f";
-    ctx.fillStyle = "#1d1d1f";
+    ctx.strokeStyle = pal.ink;
+    ctx.fillStyle = pal.ink;
     ctx.lineWidth = 5;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
@@ -644,12 +755,12 @@
     if (!state.activeStroke && state.joins) {
       if (state.joins.entry) {
         const [jx, jy] = normToPx(m, state.joins.entry[0], state.joins.entry[1]);
-        ctx.fillStyle = "#34c759";
+        ctx.fillStyle = pal.entryDot;
         ctx.beginPath(); ctx.arc(jx, jy, 4, 0, Math.PI * 2); ctx.fill();
       }
       if (state.joins.exit) {
         const [jx, jy] = normToPx(m, state.joins.exit[0], state.joins.exit[1]);
-        ctx.fillStyle = "#0071ec";
+        ctx.fillStyle = pal.exitDot;
         ctx.beginPath(); ctx.arc(jx, jy, 4, 0, Math.PI * 2); ctx.fill();
       }
     }
@@ -661,24 +772,24 @@
       const above = state.anchors.above || est.above;
       const below = state.anchors.below || est.below;
       if (above) {
-        drawMarkPin(ctx, ...normToPx(m, above[0], above[1]), "#ff9500", "#b54700", cls.mark_hint === "sarkesh" ? "سرکش" : "نقطه بالا", -12);
+        drawMarkPin(ctx, ...normToPx(m, above[0], above[1]), pal.aboveRing, pal.aboveText, cls.mark_hint === "sarkesh" ? "سرکش" : "نقطه بالا", -12);
       }
       if (below) {
-        drawMarkPin(ctx, ...normToPx(m, below[0], below[1]), "#009fb3", "#006c7a", "نقطه پایین", 20);
+        drawMarkPin(ctx, ...normToPx(m, below[0], below[1]), pal.belowRing, pal.belowText, "نقطه پایین", 20);
       }
     }
 
     $("paper-hint").classList.toggle("is-hidden", allStrokes.length > 0);
   }
 
-  function drawCleanGhostGlyph(ctx, cls, m, opacity) {
+  function drawCleanGhostGlyph(ctx, cls, m, opacity, pal = getCanvasPalette()) {
     ctx.save();
-    const alpha = 0.082 * opacity;
+    const alpha = pal.ghostAlpha * opacity;
 
     // Custom clean vector ghosts for personal marks (sarkesh, double sarkesh, madd, 2-dot, 3-dot)
     if (cls.group === "marks") {
-      ctx.strokeStyle = `rgba(29, 29, 31, ${(0.11 * opacity).toFixed(4)})`;
-      ctx.fillStyle = `rgba(29, 29, 31, ${(0.11 * opacity).toFixed(4)})`;
+      ctx.strokeStyle = `rgba(${pal.ghostRgb}, ${(pal.ghostMarkAlpha * opacity).toFixed(4)})`;
+      ctx.fillStyle = `rgba(${pal.ghostRgb}, ${(pal.ghostMarkAlpha * opacity).toFixed(4)})`;
       ctx.lineWidth = Math.max(8, m.scale * 0.11);
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
@@ -712,7 +823,7 @@
 
     // For ک/گ (sarkeshless), draw clean vector ghost bodies with ZERO sarkesh!
     if (cls.key && cls.key.startsWith("kaf_")) {
-      ctx.strokeStyle = `rgba(29, 29, 31, ${alpha.toFixed(4)})`;
+      ctx.strokeStyle = `rgba(${pal.ghostRgb}, ${alpha.toFixed(4)})`;
       ctx.lineWidth = Math.max(10, m.scale * 0.13);
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
@@ -753,7 +864,7 @@
     }
 
     // For all other rasms, render the dotless canonical Unicode glyph (`cls.display`: ٮ, ڡ, ٯ, ں, ح, س, ...)
-    ctx.fillStyle = `rgba(29, 29, 31, ${alpha.toFixed(4)})`;
+    ctx.fillStyle = `rgba(${pal.ghostRgb}, ${alpha.toFixed(4)})`;
     ctx.font = `400 ${Math.round(m.scale * 1.55)}px "Dastkhat", "Noto Naskh Arabic", serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "alphabetic";
@@ -1049,10 +1160,11 @@
     const mapPt = (nx, ny) => [w / 2 + (nx - cx) * scale, h / 2 + (ny - cy) * scale];
 
     // Subtle baseline hairline (y = 0)
+    const pal = getCanvasPalette();
     const baseY = h / 2 + (0 - cy) * scale;
     if (baseY > 6 && baseY < h - 6) {
       ctx.save();
-      ctx.strokeStyle = "rgba(29, 29, 31, 0.12)";
+      ctx.strokeStyle = pal.miniBase;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(8, baseY);
@@ -1063,8 +1175,8 @@
 
     // Crisp handwritten stroke
     ctx.save();
-    ctx.strokeStyle = "#1d1d1f";
-    ctx.fillStyle = "#1d1d1f";
+    ctx.strokeStyle = pal.ink;
+    ctx.fillStyle = pal.ink;
     ctx.lineWidth = opts.lineWidth || 2.5;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
@@ -1102,6 +1214,7 @@
     samples.forEach((sampleObj, idx) => {
       const chip = document.createElement("div");
       chip.className = "recorded-chip";
+      chip.style.animationDelay = `${Math.min(idx * 45, 240)}ms`;
       chip.dataset.sampleId = sampleObj.sample_id || "";
 
       const cvs = document.createElement("canvas");
@@ -1321,9 +1434,20 @@
   }
 
   function setSheetTab(tab) {
-    $("sheet-panel-menu").hidden = tab !== "menu";
-    $("sheet-panel-share").hidden = tab !== "share";
-    $("sheet-panel-stitch").hidden = tab !== "stitch";
+    const panels = {
+      menu: $("sheet-panel-menu"),
+      share: $("sheet-panel-share"),
+      stitch: $("sheet-panel-stitch"),
+    };
+    Object.entries(panels).forEach(([k, el]) => {
+      el.hidden = k !== tab;
+      el.classList.remove("is-velvet-in");
+    });
+    const activePanel = panels[tab];
+    if (activePanel) {
+      void activePanel.offsetWidth;
+      activePanel.classList.add("is-velvet-in");
+    }
 
     const showSeg = tab === "menu" || tab === "share";
     $("sheet-seg-wrap").hidden = !showSeg;
@@ -1538,8 +1662,14 @@
     const ctx = canvas.getContext("2d");
     ctx.clearRect(0, 0, w, h);
 
+    const pal = getCanvasPalette();
     const tightness = ($("stitch-tightness") ? Number($("stitch-tightness").value) : 78) / 100;
-    const missingMap = await drawStitchedPhraseOnCtx(ctx, text, { x: 0, y: 0, w, h, padX: 32, center: true }, { lineWidth: 3.3, tightness });
+    const missingMap = await drawStitchedPhraseOnCtx(
+      ctx,
+      text,
+      { x: 0, y: 0, w, h, padX: 32, center: true },
+      { inkColor: pal.ink, ghostColor: pal.stitchGhost, baseColor: pal.stitchBase, lineWidth: 3.3, tightness }
+    );
     const missEl = $("stitch-missing");
     if (missingMap.size > 0) {
       missEl.hidden = false;
@@ -1558,15 +1688,16 @@
   }
 
   async function renderShareCardCanvas() {
-    // Crisp 1080x1350 (4:5) Apple Light Gallery Postcard!
+    // Crisp 1080x1350 (4:5) Gallery Postcard matching active Light OR Obsidian Dark Theme!
     const canvas = $("share-card-canvas");
     const W = 1080, H = 1350;
     canvas.width = W;
     canvas.height = H;
     const ctx = canvas.getContext("2d");
+    const pal = getCanvasPalette();
 
-    // 1. Pure Apple Parchment Outer Frame & Crisp White Gallery Card
-    ctx.fillStyle = "#f5f5f7";
+    // 1. Outer Frame & Gallery Card
+    ctx.fillStyle = pal.cardOuter;
     ctx.fillRect(0, 0, W, H);
 
     const roundRect = (x, y, w, h, r) => {
@@ -1574,35 +1705,35 @@
       ctx.roundRect(x, y, w, h, r);
     };
 
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = pal.cardBg;
     roundRect(56, 56, W - 112, H - 112, 44);
     ctx.fill();
-    ctx.strokeStyle = "#e5e5ea";
+    ctx.strokeStyle = pal.cardBorder;
     ctx.lineWidth = 2;
     ctx.stroke();
 
     // 2. Top Brand Header
-    ctx.fillStyle = "#0062ce";
+    ctx.fillStyle = pal.cardAccent;
     ctx.font = '600 32px "Dastkhat", "Noto Sans Arabic", sans-serif';
     ctx.textAlign = "center";
     ctx.fillText("قلم‌نگار · هوش مصنوعی دستخط فارسی", W / 2, 168);
 
     const writer = ($("sheet-writer-input").value || localStorage.getItem("qalam_writer") || "دوست من").trim();
-    ctx.fillStyle = "#1d1d1f";
+    ctx.fillStyle = pal.cardInk;
     ctx.font = '700 64px "Dastkhat", "Noto Sans Arabic", sans-serif';
     ctx.fillText(`دستخط واقعیِ ${writer}`, W / 2, 258);
 
     const covered = state.stats ? state.stats.covered_classes : 0;
-    const total = state.spec ? state.spec.total_classes : 70;
-    ctx.fillStyle = "#59595e";
+    const total = state.spec ? state.spec.total_classes : 75;
+    ctx.fillStyle = pal.cardInk2;
     ctx.font = '400 34px "Dastkhat", "Noto Sans Arabic", sans-serif';
     ctx.fillText(`${toFaNum(covered)} از ${toFaNum(total)} رسم پایه فارسی ثبت شده`, W / 2, 322);
 
     // 3. Centerpiece Handwriting Showcase Stage
-    ctx.fillStyle = "#fafafc";
+    ctx.fillStyle = pal.cardStageBg;
     roundRect(112, 392, W - 224, 520, 36);
     ctx.fill();
-    ctx.strokeStyle = "#e5e5ea";
+    ctx.strokeStyle = pal.cardBorder;
     ctx.lineWidth = 2;
     ctx.stroke();
 
@@ -1611,10 +1742,10 @@
       ctx,
       phrase,
       { x: 112, y: 392, w: W - 224, h: 520, padX: 64, center: true },
-      { inkColor: "#1d1d1f", ghostColor: "rgba(29,29,31,0.14)", baseColor: "rgba(29,29,31,0.14)", lineWidth: 9.5 }
+      { inkColor: pal.ink, ghostColor: pal.stitchGhost, baseColor: pal.stitchBase, lineWidth: 9.5 }
     );
 
-    // 4. Bottom Footer: Invite Copy + Crisp Scannable QR Code
+    // 4. Bottom Footer: Invite Copy + Crisp Scannable QR Code (always crisp dark on white for instant scan!)
     const url = getShareUrl();
     const qrSize = 200;
     const qrX = 128;
@@ -1626,23 +1757,23 @@
       ctx.fillStyle = "#ffffff";
       roundRect(qrX - 14, qrY - 14, qrSize + 28, qrSize + 28, 24);
       ctx.fill();
-      ctx.strokeStyle = "#e5e5ea";
+      ctx.strokeStyle = pal.cardBorder;
       ctx.lineWidth = 2;
       ctx.stroke();
       ctx.drawImage(qrOff, qrX, qrY, qrSize, qrSize);
     }
 
     ctx.textAlign = "right";
-    ctx.fillStyle = "#1d1d1f";
+    ctx.fillStyle = pal.cardInk;
     ctx.font = '700 40px "Dastkhat", "Noto Sans Arabic", sans-serif';
     ctx.fillText("تو هم با خط خودت بنویس!", W - 124, qrY + 62);
 
-    ctx.fillStyle = "#59595e";
+    ctx.fillStyle = pal.cardInk2;
     ctx.font = '400 30px "Dastkhat", "Noto Sans Arabic", sans-serif';
     ctx.fillText("کد QR رو اسکن کن و در آموزش مدل", W - 124, qrY + 116);
     ctx.fillText("دستخط طبیعی فارسی شریک شو.", W - 124, qrY + 160);
 
-    ctx.fillStyle = "#0062ce";
+    ctx.fillStyle = pal.cardAccent;
     ctx.font = '600 24px "SF Mono", "JetBrains Mono", monospace';
     ctx.fillText(url.replace(/^https?:\/\//, ""), W - 124, qrY + 210);
   }
@@ -1820,6 +1951,12 @@
   }
 
   function bindEvents() {
+    // Day / Night Theme Toggle (synced across Welcome Back, Onboarding & Studio)
+    syncThemeToggleButtons();
+    document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
+      btn.addEventListener("click", toggleTheme);
+    });
+
     // Returning Welcome Back screen
     $("btn-wb-go").addEventListener("click", () => enterStudio("wb"));
     $("btn-wb-guide").addEventListener("click", openOnboardingFromWelcome);
