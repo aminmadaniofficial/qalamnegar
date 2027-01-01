@@ -496,6 +496,67 @@
     return `qalam_my_samples_${state.writerId}`;
   }
 
+  function pendingQueueKey() {
+    return `qalam_pending_sync_${state.writerId}`;
+  }
+
+  function loadPendingQueue() {
+    try {
+      const raw = localStorage.getItem(pendingQueueKey());
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function savePendingQueue(queue) {
+    try {
+      localStorage.setItem(pendingQueueKey(), JSON.stringify(queue.slice(-150)));
+    } catch { /* ignore quota errors */ }
+  }
+
+  function enqueuePendingUpload(localId, payload) {
+    const queue = loadPendingQueue();
+    queue.push({ local_id: localId, payload });
+    savePendingQueue(queue);
+  }
+
+  let syncingPending = false;
+  async function flushPendingUploads() {
+    if (syncingPending || state.apiBase === null || !navigator.onLine) return;
+    const queue = loadPendingQueue();
+    if (queue.length === 0) return;
+
+    syncingPending = true;
+    const remaining = [];
+    let syncedCount = 0;
+
+    for (const item of queue) {
+      try {
+        const res = await fetch(`${state.apiBase}/api/samples`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(item.payload),
+        });
+        if (!res.ok) throw new Error("retry failed");
+        // Drop the temporary offline loc_* copy once confirmed on server
+        deleteLocalSample(item.payload.class_id, item.local_id);
+        syncedCount++;
+      } catch {
+        remaining.push(item);
+      }
+    }
+
+    savePendingQueue(remaining);
+    syncingPending = false;
+
+    if (syncedCount > 0) {
+      await refreshStats();
+      showToast(`${toFaNum(syncedCount)} نمونه آفلاین با سرور همگام شد`);
+    }
+  }
+
   function makeLocalSampleId() {
     return "loc_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
   }
@@ -1339,12 +1400,38 @@
     }, 155);
   }
 
+  function openCelebrateModal() {
+    const backdrop = $("celebrate-backdrop");
+    if (!backdrop) return;
+    backdrop.hidden = false;
+    requestAnimationFrame(() => backdrop.classList.add("is-open"));
+  }
+
+  function closeCelebrateModal() {
+    const backdrop = $("celebrate-backdrop");
+    if (!backdrop || backdrop.hidden) return;
+    backdrop.classList.remove("is-open");
+    setTimeout(() => { backdrop.hidden = true; }, 240);
+  }
+
+  function maybeCelebrateCompletion(prevCovered) {
+    if (!state.spec || !state.stats) return;
+    const total = state.spec.total_classes || 75;
+    const nowCovered = state.stats.covered_classes || 0;
+    const key = `qalam_celebrated_75_${state.writerId}`;
+    if (nowCovered >= total && prevCovered < total && localStorage.getItem(key) !== "1") {
+      try { localStorage.setItem(key, "1"); } catch { /* ignore */ }
+      setTimeout(() => openCelebrateModal(), 340);
+    }
+  }
+
   async function handleNextOrSave() {
     if (state.fittedStrokes.length === 0 || state.rawStrokes.length === 0) {
       selectClassAnimated(state.currentIndex + 1, true);
       return;
     }
 
+    const prevCovered = state.stats ? state.stats.covered_classes : 0;
     const cls = state.spec.classes[state.currentIndex];
     const writer = ($("sheet-writer-input").value || localStorage.getItem("qalam_writer") || "کاربر").trim();
     const est = estimateDualAnchors(state.fittedStrokes, cls.mark_hint);
@@ -1366,6 +1453,21 @@
       pen_width: 1.0,
     };
 
+    const uploadPayload = {
+      writer_id: state.writerId,
+      class_id: cls.id,
+      key: cls.key,
+      writer,
+      strokes: state.rawStrokes,
+      ctrl: state.fittedStrokes[0],
+      ctrl_strokes: state.fittedStrokes,
+      joins: state.joins,
+      anchor: anchors.above || anchors.below,
+      anchors,
+      pen_width: 1.0,
+      pointer: state.pointerType,
+    };
+
     $("btn-next-save").disabled = true;
     const finishSaveUI = () => {
       const flash = $("saved-flash");
@@ -1374,12 +1476,13 @@
         flash.classList.remove("is-shown");
         $("btn-next-save").disabled = false;
         selectClassAnimated(state.currentIndex + 1, true);
+        maybeCelebrateCompletion(prevCovered);
       }, 220);
     };
 
     if (state.apiBase === null) {
-      // Pure static mode (GitHub Pages without remote collector backend)
       saveLocalSample(cls.id, localSample);
+      enqueuePendingUpload(localSample.sample_id, uploadPayload);
       state.stats = mergeStatsWithLocal(buildEmptyStats(state.spec), false);
       updateStudioPrompt();
       finishSaveUI();
@@ -1391,20 +1494,7 @@
       const res = await fetch(`${state.apiBase}/api/samples`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          writer_id: state.writerId,
-          class_id: cls.id,
-          key: cls.key,
-          writer,
-          strokes: state.rawStrokes,
-          ctrl: state.fittedStrokes[0],
-          ctrl_strokes: state.fittedStrokes,
-          joins: state.joins,
-          anchor: anchors.above || anchors.below,
-          anchors,
-          pen_width: 1.0,
-          pointer: state.pointerType,
-        }),
+        body: JSON.stringify(uploadPayload),
       });
       if (!res.ok) throw new Error("save failed");
       const savedData = await res.json().catch(() => ({}));
@@ -1413,9 +1503,12 @@
 
       await refreshStats();
       finishSaveUI();
+      // Opportunistically flush any earlier offline-queued samples too
+      flushPendingUploads();
     } catch {
-      // Even if server hiccups, user's local browser copy is preserved!
+      // Network hiccup: preserve locally AND queue for automatic background retry!
       saveLocalSample(cls.id, localSample);
+      enqueuePendingUpload(localSample.sample_id, uploadPayload);
       state.stats = mergeStatsWithLocal(state.stats, false);
       updateStudioPrompt();
       finishSaveUI();
@@ -2006,6 +2099,11 @@
     state.currentIndex = firstEmpty >= 0 ? firstEmpty : 0;
     updateStudioPrompt();
 
+    // Auto-retry any offline-queued samples on boot if backend is reachable
+    if (state.apiBase !== null) {
+      flushPendingUploads();
+    }
+
     // First visit -> Apple Hello Onboarding; Returning visit -> "همه چی آماده‌ست، بریم؟"
     if (localStorage.getItem("qalam_onb_done") === "1") {
       showWelcomeBackScreen();
@@ -2039,6 +2137,28 @@
     $("btn-confirm-yes").addEventListener("click", executeDeleteSample);
     $("confirm-backdrop").addEventListener("click", (e) => {
       if (e.target === $("confirm-backdrop")) closeDeleteConfirm();
+    });
+
+    // 75/75 Celebration Modal
+    if ($("btn-celebrate-close")) {
+      $("btn-celebrate-close").addEventListener("click", closeCelebrateModal);
+    }
+    if ($("btn-celebrate-share")) {
+      $("btn-celebrate-share").addEventListener("click", () => {
+        closeCelebrateModal();
+        openSheet("share");
+      });
+    }
+    if ($("celebrate-backdrop")) {
+      $("celebrate-backdrop").addEventListener("click", (e) => {
+        if (e.target === $("celebrate-backdrop")) closeCelebrateModal();
+      });
+    }
+
+    // Auto-retry offline uploads whenever connection returns or tab wakes up
+    window.addEventListener("online", () => flushPendingUploads());
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") flushPendingUploads();
     });
 
     // Studio header & sheet
@@ -2141,6 +2261,10 @@
       if (document.activeElement && ["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
       if (!$("confirm-backdrop").hidden) {
         if (e.key === "Escape") closeDeleteConfirm();
+        return;
+      }
+      if ($("celebrate-backdrop") && !$("celebrate-backdrop").hidden) {
+        if (e.key === "Escape") closeCelebrateModal();
         return;
       }
       if (!$("sheet-backdrop").hidden) {

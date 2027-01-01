@@ -4,7 +4,28 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
-  <title>قلم‌نگار — سلام، دوست من</title>
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#181a20" media="(prefers-color-scheme: dark)" />
+  <title>قلم‌نگار — هوش مصنوعی دستخط فارسی</title>
+  <meta name="description" content="در چند دقیقه ساده با دستخط واقعی خودت بنویس تا اولین مدل سبک هوش مصنوعی دستخط طبیعی فارسی رو بسازیم." />
+  <link rel="icon" type="image/png" href="./assets/icon3d-nib.png" />
+  <link rel="apple-touch-icon" href="./assets/icon3d-nib.png" />
+
+  <!-- Open Graph & Social Preview (Telegram, WhatsApp, X) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fa_IR" />
+  <meta property="og:site_name" content="قلم‌نگار" />
+  <meta property="og:title" content="قلم‌نگار — با دستخط خودت به هوش مصنوعی فارسی یاد بده" />
+  <meta property="og:description" content="یک پروژه آزاد برای ساخت هوش مصنوعی دستخط واقعی فارسی. فقط چند دقیقه با خط خودت بنویس و در آموزش مدل شریک شو." />
+  <meta property="og:url" content="https://aminmadaniofficial.github.io/qalamnegar/" />
+  <meta property="og:image" content="https://aminmadaniofficial.github.io/qalamnegar/assets/og-poster.jpg" />
+  <meta property="og:image:width" content="1080" />
+  <meta property="og:image:height" content="1440" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="قلم‌نگار — هوش مصنوعی دستخط فارسی" />
+  <meta name="twitter:description" content="با دستخط واقعی خودت بنویس تا اولین مدل سبک دستخط فارسی ساخته بشه." />
+  <meta name="twitter:image" content="https://aminmadaniofficial.github.io/qalamnegar/assets/og-poster.jpg" />
+
   <script>
     (function () {
       try {
@@ -16,7 +37,7 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="./styles.css?v=9" />
+  <link rel="stylesheet" href="./styles.css?v=10" />
 </head>
 <body>
   <!-- ===================================================================== -->
@@ -409,13 +430,30 @@
     </div>
   </div>
 
+  <!-- ===================================================================== -->
+  <!-- CELEBRATION MODAL (Completed All 75/75 Persian Rasms)                 -->
+  <!-- ===================================================================== -->
+  <div class="alert-backdrop" id="celebrate-backdrop" hidden>
+    <div class="apple-alert celebrate-alert" role="dialog" aria-modal="true" aria-labelledby="celebrate-title" aria-describedby="celebrate-desc">
+      <div class="hero-3d hero-3d-spark celebrate-3d" aria-hidden="true">
+        <img src="./assets/icon3d-spark.png" alt="" width="112" height="112" decoding="async" />
+      </div>
+      <h3 class="alert-title" id="celebrate-title">دمت گرم! هر ۷۵ رسم کامل شد</h3>
+      <p class="alert-desc" id="celebrate-desc">یک دور کامل با دستخط واقعی خودت ثبت کردی. حالا می‌تونی پوستر دستخط خودت رو بسازی و دوستات رو هم دعوت کنی.</p>
+      <div class="celebrate-actions">
+        <button type="button" class="btn-apple-primary" id="btn-celebrate-share">ساخت پوستر و اشتراک‌گذاری</button>
+        <button type="button" class="btn-apple-secondary" id="btn-celebrate-close">ادامه نوشتن</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Quiet Floating Toast -->
   <div class="toast-host" aria-live="polite" aria-atomic="true">
     <div class="toast-chip" id="toast-chip" hidden></div>
   </div>
 
-  <script src="./qr.js?v=9"></script>
-  <script src="./shaper.js?v=9"></script>
-  <script src="./app.js?v=9"></script>
+  <script src="./qr.js?v=10"></script>
+  <script src="./shaper.js?v=10"></script>
+  <script src="./app.js?v=10"></script>
 </body>
 </html>

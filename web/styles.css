@@ -2070,6 +2070,31 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   font-size: 0.95rem;
 }
 
+.celebrate-alert {
+  width: min(390px, 100%);
+  padding: 26px 22px 22px;
+  gap: 12px;
+}
+
+.celebrate-3d {
+  width: 108px;
+  height: 108px;
+}
+
+.celebrate-actions {
+  width: 100%;
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.celebrate-actions .btn-apple-primary,
+.celebrate-actions .btn-apple-secondary {
+  width: 100%;
+  min-height: 46px;
+}
+
 /* Quiet Toast */
 .toast-host {
   position: fixed;
