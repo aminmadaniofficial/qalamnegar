@@ -59,6 +59,27 @@ export default {
       return jsonResponse(request, { ok: true, service: "qalamnegar-collector" });
     }
 
+    // 1b. Public anonymous aggregate counts per class (for smart balanced glyph ordering — zero PII!)
+    if (request.method === "GET" && path === "/api/global-counts") {
+      const counts = {};
+      for (let i = 0; i < TOTAL_CLASSES; i++) counts[String(i)] = 0;
+      const { results } = await env.DB.prepare(
+        "SELECT class_id, COUNT(*) AS cnt FROM samples GROUP BY class_id"
+      ).all();
+      for (const row of results || []) {
+        const cid = String(row.class_id);
+        if (cid in counts) counts[cid] = Number(row.cnt || 0);
+      }
+      return new Response(JSON.stringify({ counts, total_classes: TOTAL_CLASSES }), {
+        status: 200,
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "public, max-age=30",
+          ...corsHeaders(request),
+        },
+      });
+    }
+
     // 2. Per-user isolated stats (NEVER exposes other users' handwriting)
     if (request.method === "GET" && path === "/api/stats") {
       const writerId = cleanWriterId(url.searchParams.get("writer_id"));

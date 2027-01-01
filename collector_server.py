@@ -194,6 +194,15 @@ class CollectorHandler(BaseHTTPRequestHandler):
             })
             return
 
+        if path == "/api/global-counts":
+            counts_by_id: dict[str, int] = {str(c["id"]): 0 for c in CLASSES}
+            for s in load_all_samples():
+                cid = str(s.get("class_id", ""))
+                if cid in counts_by_id:
+                    counts_by_id[cid] += 1
+            self._send_json({"counts": counts_by_id, "total_classes": len(CLASSES)})
+            return
+
         if path == "/api/stats":
             # STRICTLY SCOPED PER USER (writer_id): never leak other users' handwriting or counts!
             writer_id = safe_writer_id(qs.get("writer_id", [""])[0])

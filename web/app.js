@@ -143,6 +143,8 @@
     inStudio: false,
 
     currentIndex: 0,
+    order: [],             // Personalized 75-class sequence (rarest globally first!)
+    orderFromServer: false,
     showGhost: true,
     ghostOpacity: 1,       // Smoothly fades to 0 as soon as drawing starts!
     ghostAnimId: null,
@@ -490,6 +492,50 @@
     }
     localStorage.setItem("qalam_writer_id", wid);
     return wid;
+  }
+
+  function orderStoreKey() {
+    return `qalam_order_${state.writerId}`;
+  }
+
+  function loadSavedOrder(total) {
+    try {
+      const raw = localStorage.getItem(orderStoreKey());
+      if (!raw) return null;
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr) && arr.length === total && new Set(arr).size === total) {
+        return arr.map(Number);
+      }
+    } catch { /* ignore */ }
+    return null;
+  }
+
+  function saveOrder(order) {
+    try {
+      localStorage.setItem(orderStoreKey(), JSON.stringify(order));
+    } catch { /* ignore */ }
+  }
+
+  function buildBalancedOrder(total, globalCounts = null) {
+    const ids = Array.from({ length: total }, (_, i) => i);
+    // Jitter spreads simultaneous visitors across the rarest glyphs instead of all hitting the same 1 letter
+    const scored = ids.map((id) => {
+      const base = globalCounts ? Number(globalCounts[String(id)] || 0) : 0;
+      const jitter = globalCounts ? Math.random() * 1.8 : Math.random() * 100;
+      return { id, score: base + jitter };
+    });
+    scored.sort((a, b) => a.score - b.score);
+    return scored.map((x) => x.id);
+  }
+
+  function stepInOrder(delta) {
+    if (!state.spec) return;
+    const order = state.order && state.order.length === state.spec.total_classes
+      ? state.order
+      : state.spec.classes.map((c) => c.id);
+    const pos = order.indexOf(state.currentIndex);
+    const nextPos = (((pos >= 0 ? pos : 0) + delta) % order.length + order.length) % order.length;
+    selectClassAnimated(order[nextPos], true);
   }
 
   function localStoreKey() {
@@ -1185,7 +1231,9 @@
     const cls = state.spec.classes[state.currentIndex];
     const cnt = state.stats ? (state.stats.counts[String(cls.id)] || 0) : 0;
 
-    $("step-counter").textContent = `${toFaNum(cls.id + 1)} از ${toFaNum(state.spec.total_classes)}`;
+    const order = state.order && state.order.length === state.spec.total_classes ? state.order : null;
+    const stepPos = order ? Math.max(0, order.indexOf(cls.id)) : cls.id;
+    $("step-counter").textContent = `${toFaNum(stepPos + 1)} از ${toFaNum(state.spec.total_classes)}`;
     $("prompt-kicker").textContent = `${cls.title_fa} · ${cnt > 0 ? `${toFaNum(cnt)} نمونه ثبت شده` : "هنوز ثبت نشده"}`;
     $("prompt-heading").textContent = buildPromptCopy(cls);
 
@@ -1204,7 +1252,7 @@
     setAnchorMode(null);
 
     const covered = state.stats ? state.stats.covered_classes : 0;
-    const frac = Math.max((cls.id + 1) / state.spec.total_classes, covered / state.spec.total_classes);
+    const frac = Math.max((stepPos + 1) / state.spec.total_classes, covered / state.spec.total_classes);
     $("top-progress-bar").style.transform = `scaleX(${Math.min(1, frac)})`;
 
     $("paper-hint").textContent = cls.group === "marks"
@@ -1462,7 +1510,7 @@
   function handleNextOrSave() {
     if (savingAdvanceLock) return;
     if (state.fittedStrokes.length === 0 || state.rawStrokes.length === 0) {
-      selectClassAnimated(state.currentIndex + 1, true);
+      stepInOrder(1);
       return;
     }
 
@@ -1518,7 +1566,7 @@
     setTimeout(() => {
       flash.classList.remove("is-shown");
       savingAdvanceLock = false;
-      selectClassAnimated(state.currentIndex + 1, true);
+      stepInOrder(1);
       maybeCelebrateCompletion(prevCovered);
     }, 150);
   }
@@ -2077,7 +2125,27 @@
       return;
     }
 
-    // 1. Drain any pending offline uploads first so server has the latest user strokes
+    // 1. Fetch anonymous global counts so new visitors start from the rarest glyphs!
+    if (!state.orderFromServer && !state.inStudio) {
+      try {
+        const gc = await fetch(`${state.apiBase}/api/global-counts`).then((r) => r.json());
+        if (gc && gc.counts) {
+          const smartOrder = buildBalancedOrder(state.spec.total_classes, gc.counts);
+          state.order = smartOrder;
+          state.orderFromServer = true;
+          saveOrder(smartOrder);
+          const firstEmpty = smartOrder.find((id) => (state.stats.counts[String(id)] || 0) === 0);
+          if (firstEmpty !== undefined && !state.inStudio) {
+            state.currentIndex = firstEmpty;
+            updateStudioPrompt();
+          }
+        }
+      } catch {
+        // Keep balanced offline fallback order
+      }
+    }
+
+    // 2. Drain any pending offline uploads first so server has the latest user strokes
     await flushPendingUploads();
 
     // 2. Silently hydrate stats from server (covers cross-clear recovery without blocking UI!)
@@ -2119,8 +2187,17 @@
       $("sheet-writer-input").value = savedWriter;
     }
 
-    const firstEmpty = specRes.classes.findIndex((c) => (state.stats.counts[String(c.id)] || 0) === 0);
-    state.currentIndex = firstEmpty >= 0 ? firstEmpty : 0;
+    const savedOrder = loadSavedOrder(specRes.total_classes);
+    if (savedOrder) {
+      state.order = savedOrder;
+      state.orderFromServer = true;
+    } else {
+      state.order = buildBalancedOrder(specRes.total_classes, null);
+      state.orderFromServer = false;
+    }
+
+    const firstEmpty = state.order.find((id) => (state.stats.counts[String(id)] || 0) === 0);
+    state.currentIndex = firstEmpty !== undefined ? firstEmpty : state.order[0];
     updateStudioPrompt();
 
     // First visit -> Apple Hello Onboarding; Returning visit -> "همه چی آماده‌ست، بریم؟"
@@ -2213,7 +2290,7 @@
     });
 
     // Studio dock
-    $("btn-prev").addEventListener("click", () => selectClassAnimated(state.currentIndex - 1, true));
+    $("btn-prev").addEventListener("click", () => stepInOrder(-1));
     $("btn-clear").addEventListener("click", clearCanvas);
     $("btn-anchor-above").addEventListener("click", () => setAnchorMode(state.anchorMode === "above" ? null : "above"));
     $("btn-anchor-below").addEventListener("click", () => setAnchorMode(state.anchorMode === "below" ? null : "below"));
@@ -2309,8 +2386,8 @@
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handleNextOrSave(); }
       else if (e.key === "Escape" || e.key === "Backspace") { e.preventDefault(); clearCanvas(); }
       else if (e.key.toLowerCase() === "z") { e.preventDefault(); undoLastStroke(); }
-      else if (e.key === "ArrowLeft") { selectClassAnimated(state.currentIndex + 1, true); }
-      else if (e.key === "ArrowRight") { selectClassAnimated(state.currentIndex - 1, true); }
+      else if (e.key === "ArrowLeft") { stepInOrder(1); }
+      else if (e.key === "ArrowRight") { stepInOrder(-1); }
     });
 
     window.addEventListener("resize", () => {
