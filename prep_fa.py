@@ -117,18 +117,32 @@ def extract_two_strokes(rec: dict, cls: dict) -> tuple[np.ndarray, np.ndarray | 
 def resolve_anchors(rec: dict, P1: np.ndarray, P2: np.ndarray | None, cls: dict) -> tuple[np.ndarray, np.ndarray]:
     """Always return clean (anchor_above, anchor_below) relative to the stroke."""
     all_pts = P1 if P2 is None else np.vstack([P1, P2])
-    cx = float((all_pts[:, 0].min() + all_pts[:, 0].max()) / 2.0)
-    min_y = float(all_pts[:, 1].min())
-    max_y = float(all_pts[:, 1].max())
+    min_x, max_x = float(all_pts[:, 0].min()), float(all_pts[:, 0].max())
+    min_y, max_y = float(all_pts[:, 1].min()), float(all_pts[:, 1].max())
+    cx = (min_x + max_x) / 2.0
     mid_y = (min_y + max_y) / 2.0
+    w, h = max_x - min_x, max_y - min_y
 
+    key = cls.get("key", "")
     hint = cls.get("mark_hint", "none")
-    auto_above = np.array([cx + (0.10 if hint == "sarkesh" else 0.0), min_y - (0.12 if hint == "sarkesh" else 0.30)])
-    auto_below = np.array([cx, max_y + 0.30])
+    if key in ("nun_iso", "nun_fin"):
+        auto_above = np.array([cx, min_y + 0.16 * h])
+    else:
+        auto_above = np.array([cx + (0.10 if hint == "sarkesh" else 0.0), min_y - (0.12 if hint == "sarkesh" else 0.30)])
+
+    if key in ("hah_iso", "hah_fin"):
+        # Inside-belly dot for ج / چ on isolated & final ح
+        auto_below = np.array([cx + 0.06 * w, min_y + 0.66 * h])
+    else:
+        auto_below = np.array([cx, max_y + 0.30])
 
     anc = rec.get("anchors") or {}
     a_above = np.array(anc["above"], dtype=np.float64) if anc.get("above") else None
     a_below = np.array(anc["below"], dtype=np.float64) if anc.get("below") else None
+
+    # Auto-repair earlier hah_iso/hah_fin samples whose default anchor was placed outside below max_y
+    if key in ("hah_iso", "hah_fin") and a_below is not None and a_below[1] > max_y + 0.12:
+        a_below = auto_below
 
     if rec.get("anchor"):
         leg = np.array(rec["anchor"], dtype=np.float64)

@@ -326,32 +326,43 @@
     ctx.stroke();
   }
 
-  function estimateDualAnchors(fittedStrokes, hint) {
+  function estimateDualAnchors(fittedStrokes, hint, clsKey = "") {
     if (!fittedStrokes || fittedStrokes.length === 0 || hint === "none") {
       return { above: null, below: null };
     }
     const flat = fittedStrokes.flat();
     const xs = flat.map((p) => p[0]);
     const ys = flat.map((p) => p[1]);
-    const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
-    const minY = Math.min(...ys);
-    const maxY = Math.max(...ys);
+    const minX = Math.min(...xs), maxX = Math.max(...xs);
+    const minY = Math.min(...ys), maxY = Math.max(...ys);
+    const cx = (minX + maxX) / 2;
+    const w = maxX - minX;
+    const h = maxY - minY;
 
-    const abovePt = hint === "sarkesh"
+    let abovePt = hint === "sarkesh"
       ? [Number((cx + 0.10).toFixed(4)), Number((minY - 0.12).toFixed(4))]
       : [Number(cx.toFixed(4)), Number((minY - 0.30).toFixed(4))];
-    const belowPt = [Number(cx.toFixed(4)), Number((maxY + 0.30).toFixed(4))];
+    let belowPt = [Number(cx.toFixed(4)), Number((maxY + 0.30).toFixed(4))];
+
+    // Inside-bowl Persian dots:
+    // - ح / ج / چ (hah_iso, hah_fin): lower dot sits INSIDE the belly/bowl of ح!
+    // - ن / ـن (nun_iso, nun_fin): dot sits neatly inside the upper opening of the bowl!
+    if (clsKey === "hah_iso" || clsKey === "hah_fin") {
+      belowPt = [Number((cx + 0.06 * w).toFixed(4)), Number((minY + 0.66 * h).toFixed(4))];
+    } else if (clsKey === "nun_iso" || clsKey === "nun_fin") {
+      abovePt = [Number(cx.toFixed(4)), Number((minY + 0.16 * h).toFixed(4))];
+    }
 
     if (hint === "dot_both") return { above: abovePt, below: belowPt };
     if (hint === "dot_below") return { above: null, below: belowPt };
     return { above: abovePt, below: null };
   }
 
-  function resolveRenderAnchor(sampleObj, strokeCtrls, mark) {
+  function resolveRenderAnchor(sampleObj, strokeCtrls, mark, clsKey = "") {
     // CRITICAL: top marks ALWAYS use an above-stroke anchor; bottom marks ALWAYS use below-stroke!
     const isBottom = mark === "1b" || mark === "2b" || mark === "3b";
     const isSarkesh = mark === "sarkesh1" || mark === "sarkesh2";
-    const auto = estimateDualAnchors(strokeCtrls, isSarkesh ? "sarkesh" : "dot_both");
+    const auto = estimateDualAnchors(strokeCtrls, isSarkesh ? "sarkesh" : "dot_both", clsKey);
 
     if (sampleObj && sampleObj.anchors) {
       if (isBottom && sampleObj.anchors.below) return sampleObj.anchors.below;
@@ -910,16 +921,17 @@
     }
     ctx.restore();
 
-    // Dual Dot/Sarkesh Anchors (Above & Below shown independently!)
+    // Dual Dot/Sarkesh Anchors (Above & Below/Inside shown independently!)
     if (state.fittedStrokes.length > 0 && cls.mark_hint !== "none") {
-      const est = estimateDualAnchors(state.fittedStrokes, cls.mark_hint);
+      const est = estimateDualAnchors(state.fittedStrokes, cls.mark_hint, cls.key);
       const above = state.anchors.above || est.above;
       const below = state.anchors.below || est.below;
+      const isHahBowl = cls.key === "hah_iso" || cls.key === "hah_fin";
       if (above) {
         drawMarkPin(ctx, ...normToPx(m, above[0], above[1]), pal.aboveRing, pal.aboveText, cls.mark_hint === "sarkesh" ? "سرکش" : "نقطه بالا", -12);
       }
       if (below) {
-        drawMarkPin(ctx, ...normToPx(m, below[0], below[1]), pal.belowRing, pal.belowText, "نقطه پایین", 20);
+        drawMarkPin(ctx, ...normToPx(m, below[0], below[1]), pal.belowRing, pal.belowText, isHahBowl ? "نقطه داخل" : "نقطه پایین", 20);
       }
     }
 
@@ -1209,9 +1221,10 @@
     btnB.setAttribute("aria-pressed", String(mode === "below"));
 
     const cls = state.spec && state.spec.classes[state.currentIndex];
+    const isHahBowl = cls && (cls.key === "hah_iso" || cls.key === "hah_fin");
     const aboveBase = cls && cls.mark_hint === "sarkesh" ? "سرکش" : (cls && cls.mark_hint === "dot_both" ? "نقطه بالا" : "نقطه");
     $("btn-anchor-above-text").textContent = mode === "above" ? "روی بوم بزن" : aboveBase;
-    $("btn-anchor-below-text").textContent = mode === "below" ? "روی بوم بزن" : "نقطه پایین";
+    $("btn-anchor-below-text").textContent = mode === "below" ? "روی بوم بزن" : (isHahBowl ? "نقطه داخل" : "نقطه پایین");
   }
 
   // ---------------------------------------------------------------------------
@@ -1518,7 +1531,7 @@
     const prevCovered = state.stats ? state.stats.covered_classes : 0;
     const cls = state.spec.classes[state.currentIndex];
     const writer = ($("sheet-writer-input").value || localStorage.getItem("qalam_writer") || "کاربر").trim();
-    const est = estimateDualAnchors(state.fittedStrokes, cls.mark_hint);
+    const est = estimateDualAnchors(state.fittedStrokes, cls.mark_hint, cls.key);
     const anchors = {
       above: state.anchors.above || est.above,
       below: state.anchors.below || est.below,
@@ -1783,7 +1796,7 @@
       }
 
       if (tok.mark && tok.mark !== "none") {
-        const anchor = resolveRenderAnchor(latest, strokePolys, tok.mark);
+        const anchor = resolveRenderAnchor(latest, strokePolys, tok.mark, tok.key || "");
         if (anchor) drawPersianMark(ctx, dx + anchor[0] * scale, dy + anchor[1] * scale, tok.mark, scale, inkColor, missingMap);
       }
 
