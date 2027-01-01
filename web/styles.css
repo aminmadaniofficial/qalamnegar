@@ -528,17 +528,22 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   }
 }
 
-/* Frameless Floating 3D Hero Sculptures (Zero Icon-in-Box Clutter!) */
+/* Frameless Floating 3D Hero Sculptures (Bold Centerpiece — Zero Box!) */
 .hero-3d {
   position: relative;
-  width: clamp(78px, min(22vw, 15dvh), 136px);
-  height: clamp(78px, min(22vw, 15dvh), 136px);
+  width: clamp(136px, min(36vw, 24dvh), 210px);
+  height: clamp(136px, min(36vw, 24dvh), 210px);
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  perspective: 720px;
+  perspective: 760px;
   user-select: none;
   -webkit-user-select: none;
+}
+
+.hero-3d-motion {
+  width: clamp(106px, min(28vw, 18.5dvh), 176px);
+  height: clamp(106px, min(28vw, 18.5dvh), 176px);
 }
 
 .hero-3d::after {
@@ -2105,8 +2110,12 @@ button:focus-visible, input:focus-visible, a:focus-visible {
     height: 32px;
   }
   .hero-3d {
-    width: clamp(64px, 12dvh, 96px);
-    height: clamp(64px, 12dvh, 96px);
+    width: clamp(118px, 21dvh, 152px);
+    height: clamp(118px, 21dvh, 152px);
+  }
+  .hero-3d-motion {
+    width: clamp(92px, 16dvh, 124px);
+    height: clamp(92px, 16dvh, 124px);
   }
   .onb-slide {
     gap: clamp(7px, 1.4dvh, 12px);
@@ -2155,8 +2164,12 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 
 @media (max-height: 560px) {
   .hero-3d {
-    width: 56px;
-    height: 56px;
+    width: 96px;
+    height: 96px;
+  }
+  .hero-3d-motion {
+    width: 76px;
+    height: 76px;
   }
   .onb-visual-demo svg {
     max-height: 36px;
