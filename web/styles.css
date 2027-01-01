@@ -688,8 +688,8 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   align-items: center;
   justify-content: center;
   text-align: center;
-  gap: clamp(10px, 2.1dvh, 18px);
-  padding: clamp(4px, 1dvh, 12px) 6px;
+  gap: clamp(8px, 1.8dvh, 18px);
+  padding: clamp(2px, 0.8dvh, 12px) 4px;
   opacity: 0;
   pointer-events: none;
   transform: translate3d(0, 10px, 0) scale(0.985);
@@ -2090,6 +2090,79 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 @media (max-width: 360px) {
   .alert-actions {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Compact / Short Mobile Viewports (in-app browsers, small phones, URL bar open) */
+@media (max-height: 700px) {
+  .onboarding-shell {
+    padding-inline: 14px;
+  }
+  .onb-topbar {
+    height: 44px;
+  }
+  .onb-footer {
+    height: 32px;
+  }
+  .hero-3d {
+    width: clamp(64px, 12dvh, 96px);
+    height: clamp(64px, 12dvh, 96px);
+  }
+  .onb-slide {
+    gap: clamp(7px, 1.4dvh, 12px);
+  }
+  .onb-title {
+    font-size: clamp(1.25rem, 3.2dvh, 1.65rem);
+  }
+  .onb-body {
+    font-size: clamp(0.84rem, 2dvh, 0.96rem);
+    line-height: 1.5;
+  }
+  .onb-visual-demo {
+    padding: 8px 12px;
+    gap: 4px;
+    border-radius: 16px;
+  }
+  .onb-visual-demo svg {
+    max-height: clamp(40px, 8dvh, 62px);
+  }
+  .demo-caption {
+    font-size: 0.76rem;
+    line-height: 1.35;
+  }
+  .guide-list {
+    padding: 2px 12px;
+    border-radius: 16px;
+  }
+  .guide-item {
+    padding: clamp(6px, 1.1dvh, 11px) 0;
+    gap: 9px;
+  }
+  .guide-text h3 {
+    font-size: 0.88rem;
+  }
+  .guide-text p {
+    font-size: 0.78rem;
+    line-height: 1.42;
+  }
+  .onb-nav-row .btn-apple-primary,
+  .onb-nav-row .btn-apple-secondary {
+    min-height: 44px;
+    padding: 8px 22px;
+    font-size: 0.95rem;
+  }
+}
+
+@media (max-height: 560px) {
+  .hero-3d {
+    width: 56px;
+    height: 56px;
+  }
+  .onb-visual-demo svg {
+    max-height: 36px;
+  }
+  .onb-slide {
+    gap: 6px;
   }
 }
 
