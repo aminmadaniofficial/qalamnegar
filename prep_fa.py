@@ -1,23 +1,21 @@
 """Phase 2: Convert recorded Persian pen paths (JSONL) into zero-ringing diffusion training data (NPZ).
 
-Uses curvature-weighted direct curve resampling (NO least-squares B-spline inversion ->
-zero Gibbs ringing, zero backward loops on sharp Persian teeth like س / ش / ح / ع!):
-  - Stroke 1 (main/longest stroke): K1 = 24 curvature-weighted points directly ON the stroke
-  - Stroke 2 (optional secondary stroke, e.g. stem of ط or slash of لا): K2 = 10 points
+Uses curvature-weighted direct curve resampling (zero Gibbs ringing on sharp Persian teeth!):
+  - Stroke 1 (main/longest stroke): K1 = 24 points directly ON the stroke (excess flat tails trimmed)
+  - Stroke 2 (optional secondary stroke, e.g. ط، لا، ـحـ، گ): K2 = 10 points
 
-Diffusion state vector (78 floats):
-    0: slant (shear)
-    1: width (horizontal spread)
+State vector (D = 76 floats):
+    0: slant (shear * gain)
+    1: width ((spread - b0) * gain)
     2: pen_weight
     3: pen_up (+1.0 if second stroke exists, -1.0 if single stroke)
-    4..5: anchor_above (dx, dy)
-    6..7: anchor_below (dx, dy)
-    8..55:  Stroke 1 points (24 x 2)
+    4..5: anchor_above (dx, dy) relative to horizontal center & baseline y=0
+    6..7: anchor_below (dx, dy) relative to horizontal center & baseline y=0
+    8..55:  Stroke 1 points (24 x 2) with slant removed and x divided by spread
     56..75: Stroke 2 points (10 x 2; zeros when pen_up < 0)
-    (Total = 76 floats -> still fits in a tiny ~10-15 KB quantized diffusion MLP!)
 
 Usage:
-    uv run --with numpy python3 prep_fa.py [--in data/raw_samples.jsonl] [--out data/pen_paths_fa.npz] [--augment 8]
+    .venv/bin/python prep_fa.py [--in data/all_samples.jsonl] [--out data/pen_paths_fa.npz] [--augment 24]
 """
 
 from __future__ import annotations
@@ -31,6 +29,7 @@ from spec_fa import BY_ID, CLASSES
 
 K1 = 24
 K2 = 10
+GAIN = 2.0
 
 
 def resample_curvature(stroke: list[dict], k: int) -> np.ndarray:
@@ -53,6 +52,8 @@ def resample_curvature(stroke: list[dict], k: int) -> np.ndarray:
 
 
 def _stroke_len(stroke: list[dict]) -> float:
+    if len(stroke) < 2:
+        return 0.0
     pts = np.array([[p["x"], p["y"]] for p in stroke], dtype=np.float64)
     return float(np.hypot(*np.diff(pts, axis=0).T).sum())
 
@@ -64,13 +65,13 @@ def trim_flat_tails(stroke: list[dict], join_r: bool, join_l: bool, keep_r: floa
     xs = [p["x"] for p in stroke]
     min_x, max_x = min(xs), max(xs)
     start_idx = 0
-    if join_r and (max_x - stroke[0]["x"]) < 0.14 and abs(stroke[0]["y"]) < 0.24:
+    if join_r and (max_x - stroke[0]["x"]) < 0.16 and abs(stroke[0]["y"]) < 0.25:
         y0 = stroke[0]["y"]
         k = 0
         while k + 1 < len(stroke) - 3:
             dx = stroke[k]["x"] - stroke[k + 1]["x"]
             dy = abs(stroke[k + 1]["y"] - stroke[k]["y"])
-            if abs(stroke[k + 1]["y"] - y0) < 0.10 and dx >= -0.015 and (dy / max(abs(dx), 1e-4) < 0.30 or abs(dx) < 0.01):
+            if abs(stroke[k + 1]["y"] - y0) < 0.11 and dx >= -0.015 and (dy / max(abs(dx), 1e-4) < 0.32 or abs(dx) < 0.012):
                 k += 1
             else:
                 break
@@ -79,13 +80,13 @@ def trim_flat_tails(stroke: list[dict], join_r: bool, join_l: bool, keep_r: floa
             start_idx += 1
 
     end_idx = len(stroke) - 1
-    if join_l and (stroke[-1]["x"] - min_x) < 0.14 and abs(stroke[-1]["y"]) < 0.24:
+    if join_l and (stroke[-1]["x"] - min_x) < 0.16 and abs(stroke[-1]["y"]) < 0.25:
         ye = stroke[-1]["y"]
         k = len(stroke) - 1
         while k - 1 > start_idx + 2:
             dx = stroke[k - 1]["x"] - stroke[k]["x"]
             dy = abs(stroke[k - 1]["y"] - stroke[k]["y"])
-            if abs(stroke[k - 1]["y"] - ye) < 0.10 and dx >= -0.015 and (dy / max(abs(dx), 1e-4) < 0.30 or abs(dx) < 0.01):
+            if abs(stroke[k - 1]["y"] - ye) < 0.11 and dx >= -0.015 and (dy / max(abs(dx), 1e-4) < 0.32 or abs(dx) < 0.012):
                 k -= 1
             else:
                 break
@@ -113,74 +114,106 @@ def extract_two_strokes(rec: dict, cls: dict) -> tuple[np.ndarray, np.ndarray | 
     return p1, p2
 
 
-def augment_strokes(
-    P1: np.ndarray,
-    P2: np.ndarray | None,
-    a_above: np.ndarray | None,
-    a_below: np.ndarray | None,
-    rng: np.random.Generator,
-):
-    shear = rng.normal(0.0, 0.13)
-    sx = np.clip(rng.normal(1.0, 0.10), 0.78, 1.25)
-    sy = np.clip(rng.normal(1.0, 0.08), 0.82, 1.22)
+def resolve_anchors(rec: dict, P1: np.ndarray, P2: np.ndarray | None, cls: dict) -> tuple[np.ndarray, np.ndarray]:
+    """Always return clean (anchor_above, anchor_below) relative to the stroke."""
+    all_pts = P1 if P2 is None else np.vstack([P1, P2])
+    cx = float((all_pts[:, 0].min() + all_pts[:, 0].max()) / 2.0)
+    min_y = float(all_pts[:, 1].min())
+    max_y = float(all_pts[:, 1].max())
+    mid_y = (min_y + max_y) / 2.0
+
+    hint = cls.get("mark_hint", "none")
+    auto_above = np.array([cx + (0.10 if hint == "sarkesh" else 0.0), min_y - (0.12 if hint == "sarkesh" else 0.30)])
+    auto_below = np.array([cx, max_y + 0.30])
+
+    anc = rec.get("anchors") or {}
+    a_above = np.array(anc["above"], dtype=np.float64) if anc.get("above") else None
+    a_below = np.array(anc["below"], dtype=np.float64) if anc.get("below") else None
+
+    if rec.get("anchor"):
+        leg = np.array(rec["anchor"], dtype=np.float64)
+        if leg[1] < mid_y and a_above is None:
+            a_above = leg
+        elif leg[1] >= mid_y and a_below is None:
+            a_below = leg
+
+    return (a_above if a_above is not None else auto_above), (a_below if a_below is not None else auto_below)
+
+
+def augment_strokes(P1: np.ndarray, P2: np.ndarray | None, a_above: np.ndarray, a_below: np.ndarray, rng: np.random.Generator):
+    shear = rng.normal(0.0, 0.14)
+    sx = np.clip(rng.normal(1.0, 0.11), 0.78, 1.25)
+    sy = np.clip(rng.normal(1.0, 0.09), 0.82, 1.22)
 
     def xform(pts: np.ndarray) -> np.ndarray:
         return np.column_stack([pts[:, 0] * sx + pts[:, 1] * shear, pts[:, 1] * sy])
 
-    p1_a = xform(P1) + rng.normal(0.0, 0.012, size=P1.shape)
-    p2_a = (xform(P2) + rng.normal(0.0, 0.012, size=P2.shape)) if P2 is not None else None
-    aa = (xform(a_above[None])[0] + rng.normal(0.0, 0.015, size=2)) if a_above is not None else None
-    ab = (xform(a_below[None])[0] + rng.normal(0.0, 0.015, size=2)) if a_below is not None else None
+    # Smooth low-frequency organic wobble (looks like real hand variation, not jagged noise!)
+    t1 = np.linspace(0, np.pi, len(P1))
+    wobble1 = np.column_stack([
+        rng.normal(0, 0.018) * np.sin(t1) + rng.normal(0, 0.010) * np.sin(2 * t1),
+        rng.normal(0, 0.016) * np.sin(t1) + rng.normal(0, 0.009) * np.sin(2 * t1),
+    ])
+    p1_a = xform(P1) + wobble1 + rng.normal(0.0, 0.004, size=P1.shape)
+
+    p2_a = None
+    if P2 is not None:
+        t2 = np.linspace(0, np.pi, len(P2))
+        wobble2 = np.column_stack([
+            rng.normal(0, 0.015) * np.sin(t2),
+            rng.normal(0, 0.015) * np.sin(t2),
+        ])
+        p2_a = xform(P2) + wobble2 + rng.normal(0.0, 0.004, size=P2.shape)
+
+    aa = xform(a_above[None])[0] + rng.normal(0.0, 0.015, size=2)
+    ab = xform(a_below[None])[0] + rng.normal(0.0, 0.015, size=2)
     return p1_a, p2_a, aa, ab
 
 
-def encode_state(
-    P1: np.ndarray,
-    P2: np.ndarray | None,
-    a_above: np.ndarray | None,
-    a_below: np.ndarray | None,
-    pen_weight: float = 0.0,
-) -> np.ndarray:
+def compute_raw_features(P1: np.ndarray, P2: np.ndarray | None, a_above: np.ndarray, a_below: np.ndarray, pen_weight: float):
     all_pts = P1 if P2 is None else np.vstack([P1, P2])
     cx = float(all_pts[:, 0].mean())
     x_all = all_pts[:, 0] - cx
     y_all = all_pts[:, 1]
 
-    slant = float(np.clip((x_all * y_all).sum() / (float((y_all * y_all).sum()) + 1e-4), -0.8, 0.8))
+    slant = float(np.clip((x_all * y_all).sum() / (float((y_all * y_all).sum()) + 1e-3), -0.65, 0.65))
     u_all = x_all - slant * y_all
-    width = float(np.clip(np.sqrt((u_all * u_all).mean()), 0.15, 1.8))
+    spread = float(np.clip(np.sqrt((u_all * u_all).mean()), 0.14, 1.4))
 
-    def pack(P: np.ndarray) -> np.ndarray:
-        u = ((P[:, 0] - cx) - slant * P[:, 1]) / width
+    def norm_pts(P: np.ndarray) -> np.ndarray:
+        u = ((P[:, 0] - cx) - slant * P[:, 1]) / spread
         return np.stack([u, P[:, 1]], axis=-1).reshape(-1)
 
-    p1_flat = pack(P1)
+    p1_flat = norm_pts(P1)
     if P2 is not None:
-        p2_flat = pack(P2)
+        p2_flat = norm_pts(P2)
         pen_up = 1.0
     else:
         p2_flat = np.zeros(2 * K2, dtype=np.float64)
         pen_up = -1.0
 
-    ax_t, ay_t = (float(a_above[0] - cx), float(a_above[1])) if a_above is not None else (0.0, 0.0)
-    ax_b, ay_b = (float(a_below[0] - cx), float(a_below[1])) if a_below is not None else (0.0, 0.0)
-    return np.concatenate([[slant, width, pen_weight, pen_up, ax_t, ay_t, ax_b, ay_b], p1_flat, p2_flat]).astype(np.float32)
+    # Anchor offsets relative to horizontal center & baseline
+    at = np.array([a_above[0] - cx, a_above[1]], dtype=np.float64)
+    ab = np.array([a_below[0] - cx, a_below[1]], dtype=np.float64)
+    return slant, spread, pen_weight, pen_up, at, ab, p1_flat, p2_flat
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Prepare faithful Persian pen_paths_fa.npz")
-    ap.add_argument("--in", dest="inp", default="data/raw_samples.jsonl")
+    ap.add_argument("--in", dest="inp", default="data/all_samples.jsonl")
     ap.add_argument("--out", default="data/pen_paths_fa.npz")
-    ap.add_argument("--augment", type=int, default=8)
+    ap.add_argument("--augment", type=int, default=24)
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
 
     inp = Path(args.inp)
     if not inp.exists():
+        inp = Path("data/raw_samples.jsonl")
+    if not inp.exists():
         raise SystemExit(f"Input file not found: {inp}")
 
     rng = np.random.default_rng(args.seed)
-    states, labels = [], []
+    items = []
     per_class = {c["id"]: 0 for c in CLASSES}
 
     with inp.open("r", encoding="utf-8") as f:
@@ -192,29 +225,51 @@ def main() -> None:
             cid = int(rec["class_id"])
             if cid not in BY_ID:
                 continue
-            P1, P2 = extract_two_strokes(rec, BY_ID[cid])
-            anc = rec.get("anchors") or {}
-            a_above = np.array(anc["above"], dtype=np.float64) if anc.get("above") else None
-            a_below = np.array(anc["below"], dtype=np.float64) if anc.get("below") else None
+            cls = BY_ID[cid]
+            P1, P2 = extract_two_strokes(rec, cls)
+            a_above, a_below = resolve_anchors(rec, P1, P2, cls)
             pw = float(rec.get("pen_width", 1.0)) - 1.0
 
             per_class[cid] += 1
-            states.append(encode_state(P1, P2, a_above, a_below, pw))
-            labels.append(cid)
-
+            items.append((cid, compute_raw_features(P1, P2, a_above, a_below, pw)))
             for _ in range(args.augment):
                 p1_a, p2_a, aa, ab = augment_strokes(P1, P2, a_above, a_below, rng)
-                states.append(encode_state(p1_a, p2_a, aa, ab, pw + float(rng.normal(0.0, 0.22))))
-                labels.append(cid)
+                items.append((cid, compute_raw_features(p1_a, p2_a, aa, ab, pw + float(rng.normal(0.0, 0.25)))))
 
-    if not states:
-        raise SystemExit("No samples found in input JSONL yet.")
+    if not items:
+        raise SystemExit("No samples found in input JSONL.")
+
+    spreads = np.array([it[1][1] for it in items], dtype=np.float64)
+    b0 = float(np.round(spreads.mean(), 3))
+
+    states, labels = [], []
+    for cid, (slant, spread, pw, pen_up, at, ab, p1_f, p2_f) in items:
+        z = np.concatenate([
+            [slant * GAIN, (spread - b0) * GAIN, pw, pen_up, at[0], at[1], ab[0], ab[1]],
+            p1_f,
+            p2_f,
+        ]).astype(np.float32)
+        states.append(z)
+        labels.append(cid)
+
+    Z = np.stack(states)
+    Y = np.array(labels, dtype=np.int64)
+    meta = dict(
+        b0=b0,
+        gain=GAIN,
+        K1=K1,
+        K2=K2,
+        D=int(Z.shape[1]),
+        C=len(CLASSES),
+        lim=[0.65, 1.45],
+        sd=[float(v) for v in Z[:, :3].std(0)],
+    )
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    np.savez(out, Z=np.stack(states), Y=np.array(labels, dtype=np.int64), K1=K1, K2=K2, num_classes=len(CLASSES))
+    np.savez(out, Z=Z, Y=Y, meta=json.dumps(meta))
     covered = sum(1 for v in per_class.values() if v > 0)
-    print(f"Saved {out}: {len(states)} states (dim={states[0].shape[0]}, {covered}/{len(CLASSES)} classes, augment={args.augment}x)")
+    print(f"Saved {out}: {len(Z)} states (D={Z.shape[1]}, {covered}/{len(CLASSES)} classes, b0={b0}, augment={args.augment}x)")
 
 
 if __name__ == "__main__":

@@ -45,6 +45,7 @@
     joins: null,           // { entry: [x,y]|null, exit: [x,y]|null }
     anchors: { above: null, below: null },
     pointerType: "mouse",
+    pendingDelete: null,   // { classId, sampleId, sampleObj, cls }
   };
 
   // ---------------------------------------------------------------------------
@@ -347,7 +348,11 @@
 
   function buildEmptyStats(spec) {
     const counts = {};
-    for (const c of spec.classes) counts[String(c.id)] = 0;
+    const samplesByClass = {};
+    for (const c of spec.classes) {
+      counts[String(c.id)] = 0;
+      samplesByClass[String(c.id)] = [];
+    }
     return {
       writer_id: state.writerId,
       total_samples: 0,
@@ -357,6 +362,7 @@
       total_classes: spec.total_classes,
       counts,
       latest: {},
+      samples_by_class: samplesByClass,
     };
   }
 
@@ -380,21 +386,34 @@
     return `qalam_my_samples_${state.writerId}`;
   }
 
+  function makeLocalSampleId() {
+    return "loc_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+  }
+
+  function normalizeSampleItem(item) {
+    if (!item || typeof item !== "object") return null;
+    if (!item.sample_id) item.sample_id = makeLocalSampleId();
+    return item;
+  }
+
   function loadLocalCache() {
     try {
       const raw = localStorage.getItem(localStoreKey());
-      return raw ? JSON.parse(raw) : { counts: {}, latest: {}, total_samples: 0 };
+      const parsed = raw ? JSON.parse(raw) : { counts: {}, latest: {}, samples_by_class: {}, total_samples: 0 };
+      if (!parsed.samples_by_class || typeof parsed.samples_by_class !== "object") {
+        parsed.samples_by_class = {};
+        // One-time migration from legacy latest-only cache
+        for (const [k, obj] of Object.entries(parsed.latest || {})) {
+          if (obj) parsed.samples_by_class[k] = [normalizeSampleItem({ ...obj })];
+        }
+      }
+      return parsed;
     } catch {
-      return { counts: {}, latest: {}, total_samples: 0 };
+      return { counts: {}, latest: {}, samples_by_class: {}, total_samples: 0 };
     }
   }
 
-  function saveLocalSample(cid, sampleObj) {
-    const cache = loadLocalCache();
-    const k = String(cid);
-    cache.counts[k] = (cache.counts[k] || 0) + 1;
-    cache.latest[k] = sampleObj;
-    cache.total_samples = Object.values(cache.counts).reduce((a, b) => a + b, 0);
+  function persistLocalCache(cache) {
     try {
       localStorage.setItem(localStoreKey(), JSON.stringify(cache));
     } catch {
@@ -402,23 +421,85 @@
     }
   }
 
-  function mergeStatsWithLocal(serverStats) {
-    // Combine this user's own server stats + local browser cache (never touches other users!)
+  function saveLocalSample(cid, sampleObj) {
     const cache = loadLocalCache();
-    const mergedCounts = { ...serverStats.counts };
-    const mergedLatest = { ...serverStats.latest };
-    for (const [k, cnt] of Object.entries(cache.counts || {})) {
-      if ((mergedCounts[k] || 0) < cnt) mergedCounts[k] = cnt;
+    const k = String(cid);
+    const item = normalizeSampleItem({ ...sampleObj });
+    if (!Array.isArray(cache.samples_by_class[k])) cache.samples_by_class[k] = [];
+    // Avoid duplicates if same sample_id already exists
+    const idx = cache.samples_by_class[k].findIndex((s) => s.sample_id === item.sample_id);
+    if (idx >= 0) cache.samples_by_class[k][idx] = item;
+    else cache.samples_by_class[k].push(item);
+
+    cache.counts[k] = cache.samples_by_class[k].length;
+    cache.latest[k] = cache.samples_by_class[k][cache.samples_by_class[k].length - 1];
+    cache.total_samples = Object.values(cache.counts).reduce((a, b) => a + b, 0);
+    persistLocalCache(cache);
+    return item;
+  }
+
+  function deleteLocalSample(cid, sampleId) {
+    const cache = loadLocalCache();
+    const k = String(cid);
+    const list = Array.isArray(cache.samples_by_class[k]) ? cache.samples_by_class[k] : [];
+    const next = list.filter((s) => s.sample_id !== sampleId);
+    cache.samples_by_class[k] = next;
+    cache.counts[k] = next.length;
+    if (next.length > 0) cache.latest[k] = next[next.length - 1];
+    else delete cache.latest[k];
+    cache.total_samples = Object.values(cache.counts).reduce((a, b) => a + b, 0);
+    persistLocalCache(cache);
+  }
+
+  function mergeStatsWithLocal(serverStats, serverAuthoritative = false) {
+    const cache = loadLocalCache();
+    const mergedSamples = {};
+    const mergedCounts = {};
+    const mergedLatest = {};
+
+    const classIds = state.spec ? state.spec.classes.map((c) => String(c.id)) : Object.keys(serverStats.counts || {});
+    for (const k of classIds) {
+      let list = [];
+      if (serverAuthoritative && serverStats.samples_by_class && Array.isArray(serverStats.samples_by_class[k])) {
+        // Server is authoritative for synced samples; keep only unsynced offline `loc_*` items
+        const serverList = serverStats.samples_by_class[k].map((s) => normalizeSampleItem({ ...s }));
+        const offlineOnly = (cache.samples_by_class[k] || []).filter((s) => String(s.sample_id || "").startsWith("loc_"));
+        list = [...serverList, ...offlineOnly];
+      } else {
+        const serverList = (serverStats.samples_by_class && Array.isArray(serverStats.samples_by_class[k]))
+          ? serverStats.samples_by_class[k].map((s) => normalizeSampleItem({ ...s }))
+          : (serverStats.latest && serverStats.latest[k] ? [normalizeSampleItem({ ...serverStats.latest[k] })] : []);
+        const localList = Array.isArray(cache.samples_by_class[k])
+          ? cache.samples_by_class[k].map((s) => normalizeSampleItem({ ...s }))
+          : [];
+        const byId = new Map();
+        for (const s of serverList) byId.set(s.sample_id, s);
+        for (const s of localList) if (!byId.has(s.sample_id)) byId.set(s.sample_id, s);
+        list = Array.from(byId.values());
+      }
+      mergedSamples[k] = list;
+      mergedCounts[k] = list.length;
+      if (list.length > 0) mergedLatest[k] = list[list.length - 1];
     }
-    for (const [k, obj] of Object.entries(cache.latest || {})) {
-      if (!mergedLatest[k] && obj) mergedLatest[k] = obj;
-    }
+
     const covered = Object.values(mergedCounts).filter((v) => v > 0).length;
     const total = Object.values(mergedCounts).reduce((a, b) => a + b, 0);
+
+    // Keep local cache cleanly synchronized when server responded
+    if (serverAuthoritative) {
+      persistLocalCache({
+        counts: mergedCounts,
+        latest: mergedLatest,
+        samples_by_class: mergedSamples,
+        total_samples: total,
+      });
+    }
+
     return {
       ...serverStats,
       counts: mergedCounts,
       latest: mergedLatest,
+      samples_by_class: mergedSamples,
       covered_classes: covered,
       total_samples: total,
     };
@@ -923,6 +1004,186 @@
       : "با دستخط خودت بکش (با شروع نوشتن الگو محو می‌شود)";
 
     updateDockState();
+    renderRecordedTray();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Recorded Samples Preview Tray & In-App Apple Delete Confirmation
+  // ---------------------------------------------------------------------------
+
+  function getSamplePolys(sampleObj) {
+    if (!sampleObj) return [];
+    if (Array.isArray(sampleObj.raw_strokes) && sampleObj.raw_strokes.length) return sampleObj.raw_strokes;
+    if (Array.isArray(sampleObj.ctrl_strokes) && sampleObj.ctrl_strokes.length) return sampleObj.ctrl_strokes;
+    if (Array.isArray(sampleObj.ctrl) && sampleObj.ctrl.length) return [sampleObj.ctrl];
+    return [];
+  }
+
+  function renderMiniGlyphCanvas(canvas, sampleObj, opts = {}) {
+    if (!canvas) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const w = opts.width || canvas.clientWidth || 96;
+    const h = opts.height || canvas.clientHeight || 72;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const polys = getSamplePolys(sampleObj);
+    if (!polys.length) return;
+    const flat = polys.flat();
+    if (!flat.length) return;
+
+    const xs = flat.map((p) => p[0]);
+    const ys = flat.map((p) => p[1]);
+    const minX = Math.min(...xs), maxX = Math.max(...xs);
+    const minY = Math.min(...ys, -0.35), maxY = Math.max(...ys, 0.25);
+    const padX = opts.padX || 12;
+    const padY = opts.padY || 11;
+    const spanX = Math.max(0.45, maxX - minX);
+    const spanY = Math.max(0.45, maxY - minY);
+    const scale = Math.min((w - padX * 2) / spanX, (h - padY * 2) / spanY);
+    const cx = (minX + maxX) / 2;
+    const cy = (minY + maxY) / 2;
+    const mapPt = (nx, ny) => [w / 2 + (nx - cx) * scale, h / 2 + (ny - cy) * scale];
+
+    // Subtle baseline hairline (y = 0)
+    const baseY = h / 2 + (0 - cy) * scale;
+    if (baseY > 6 && baseY < h - 6) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(29, 29, 31, 0.12)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(8, baseY);
+      ctx.lineTo(w - 8, baseY);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Crisp handwritten stroke
+    ctx.save();
+    ctx.strokeStyle = "#1d1d1f";
+    ctx.fillStyle = "#1d1d1f";
+    ctx.lineWidth = opts.lineWidth || 2.5;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    for (const poly of polys) {
+      strokeSmoothPolyline(ctx, poly, mapPt);
+    }
+    ctx.restore();
+  }
+
+  function renderRecordedTray() {
+    const tray = $("recorded-tray");
+    const strip = $("recorded-strip");
+    if (!tray || !strip || !state.spec || !state.stats) return;
+
+    const cls = state.spec.classes[state.currentIndex];
+    const samples = (state.stats.samples_by_class && state.stats.samples_by_class[String(cls.id)]) || [];
+
+    const wasHidden = tray.hidden;
+    if (samples.length === 0) {
+      tray.hidden = true;
+      strip.innerHTML = "";
+      if (!wasHidden && state.inStudio) {
+        requestAnimationFrame(() => { resizeCanvas($("draw-canvas")); renderDrawCanvas(); });
+      }
+      return;
+    }
+
+    tray.hidden = false;
+    if (wasHidden && state.inStudio) {
+      requestAnimationFrame(() => { resizeCanvas($("draw-canvas")); renderDrawCanvas(); });
+    }
+    $("recorded-count-pill").textContent = `${toFaNum(samples.length)} نمونه`;
+    strip.innerHTML = "";
+
+    samples.forEach((sampleObj, idx) => {
+      const chip = document.createElement("div");
+      chip.className = "recorded-chip";
+      chip.dataset.sampleId = sampleObj.sample_id || "";
+
+      const cvs = document.createElement("canvas");
+      cvs.className = "recorded-chip-canvas";
+      cvs.setAttribute("aria-label", `نمونه ${toFaNum(idx + 1)} از ${cls.title_fa}`);
+
+      const num = document.createElement("span");
+      num.className = "recorded-chip-num";
+      num.textContent = `#${toFaNum(idx + 1)}`;
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "recorded-del-btn";
+      delBtn.setAttribute("aria-label", `حذف نمونه ${toFaNum(idx + 1)}`);
+      delBtn.title = "حذف این نمونه";
+      delBtn.innerHTML = '<svg width="11" height="11" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208.49 191.51a12 12 0 0 1-17 17L128 145l-63.51 63.49a12 12 0 0 1-17-17L111 128L47.51 64.49a12 12 0 0 1 17-17L128 111l63.51-63.52a12 12 0 0 1 17 17L145 128Z"/></svg>';
+      delBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openDeleteConfirm(cls, sampleObj, idx);
+      });
+
+      chip.appendChild(cvs);
+      chip.appendChild(num);
+      chip.appendChild(delBtn);
+      strip.appendChild(chip);
+
+      renderMiniGlyphCanvas(cvs, sampleObj, { width: 96, height: 72, lineWidth: 2.4 });
+    });
+  }
+
+  function openDeleteConfirm(cls, sampleObj, idx) {
+    state.pendingDelete = { classId: cls.id, sampleId: sampleObj.sample_id, sampleObj, cls };
+    const glyphLabel = cls.display_alt || cls.display || cls.title_fa;
+    $("confirm-title").textContent = "آیا مطمئنی می‌خوای حذف کنی؟";
+    $("confirm-desc").textContent = `نمونه #${toFaNum(idx + 1)} از «${glyphLabel}» (${cls.form_fa}) حذف می‌شه و بعدش می‌تونی نمونه جدید بکشی.`;
+
+    const backdrop = $("confirm-backdrop");
+    backdrop.hidden = false;
+    $("btn-confirm-yes").disabled = false;
+    renderMiniGlyphCanvas($("confirm-preview-canvas"), sampleObj, { width: 132, height: 86, lineWidth: 3.1, padX: 16, padY: 12 });
+
+    requestAnimationFrame(() => {
+      backdrop.classList.add("is-open");
+      $("btn-confirm-no").focus();
+    });
+  }
+
+  function closeDeleteConfirm() {
+    const backdrop = $("confirm-backdrop");
+    if (backdrop.hidden) return;
+    backdrop.classList.remove("is-open");
+    state.pendingDelete = null;
+    setTimeout(() => { backdrop.hidden = true; }, 220);
+  }
+
+  async function executeDeleteSample() {
+    if (!state.pendingDelete) return;
+    const { classId, sampleId } = state.pendingDelete;
+    const yesBtn = $("btn-confirm-yes");
+    yesBtn.disabled = true;
+
+    // 1. Delete immediately from local browser cache
+    deleteLocalSample(classId, sampleId);
+
+    // 2. Delete from backend API if synced sample & server available
+    if (state.apiBase !== null && sampleId && !String(sampleId).startsWith("loc_")) {
+      try {
+        await fetch(
+          `${state.apiBase}/api/samples/${encodeURIComponent(sampleId)}?writer_id=${encodeURIComponent(state.writerId)}`,
+          { method: "DELETE" }
+        );
+      } catch {
+        // Offline fallback already removed from local cache
+      }
+    }
+
+    closeDeleteConfirm();
+    await refreshStats();
+    if (!$("sheet-backdrop").hidden && !$("sheet-panel-menu").hidden) {
+      renderMatrix();
+    }
+    showToast("نمونه حذف شد — می‌تونی جدید بکشی");
   }
 
   function updateDockState() {
@@ -980,6 +1241,8 @@
 
     const compactRaw = state.rawStrokes.map((st) => st.map((p) => [p.x, p.y]));
     const localSample = {
+      sample_id: makeLocalSampleId(),
+      ts: Date.now() / 1000,
       raw_strokes: compactRaw,
       ctrl: state.fittedStrokes[0],
       ctrl_strokes: state.fittedStrokes,
@@ -988,9 +1251,6 @@
       anchors,
       pen_width: 1.0,
     };
-
-    // 1. Save immediately in THIS user's own browser storage
-    saveLocalSample(cls.id, localSample);
 
     $("btn-next-save").disabled = true;
     const finishSaveUI = () => {
@@ -1005,14 +1265,15 @@
 
     if (state.apiBase === null) {
       // Pure static mode (GitHub Pages without remote collector backend)
-      state.stats = mergeStatsWithLocal(buildEmptyStats(state.spec));
+      saveLocalSample(cls.id, localSample);
+      state.stats = mergeStatsWithLocal(buildEmptyStats(state.spec), false);
       updateStudioPrompt();
       finishSaveUI();
       return;
     }
 
     try {
-      // 2. Sync step-by-step to server tagged with THIS user's writer_id + writer name
+      // Sync step-by-step to server tagged with THIS user's writer_id + writer name
       const res = await fetch(`${state.apiBase}/api/samples`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1032,12 +1293,16 @@
         }),
       });
       if (!res.ok) throw new Error("save failed");
+      const savedData = await res.json().catch(() => ({}));
+      if (savedData.sample_id) localSample.sample_id = savedData.sample_id;
+      saveLocalSample(cls.id, localSample);
 
       await refreshStats();
       finishSaveUI();
     } catch {
       // Even if server hiccups, user's local browser copy is preserved!
-      state.stats = mergeStatsWithLocal(state.stats);
+      saveLocalSample(cls.id, localSample);
+      state.stats = mergeStatsWithLocal(state.stats, false);
       updateStudioPrompt();
       finishSaveUI();
     }
@@ -1098,14 +1363,24 @@
     grid.innerHTML = "";
     for (const cls of state.spec.classes) {
       const cnt = state.stats.counts[String(cls.id)] || 0;
+      const latest = state.stats.latest[String(cls.id)];
       const cell = document.createElement("button");
       cell.type = "button";
       cell.className = `matrix-cell${cls.id === state.currentIndex ? " is-current" : ""}${cnt > 0 ? " is-recorded" : ""}`;
-      cell.innerHTML = `
-        <span class="matrix-glyph">${cls.display_alt || cls.display}</span>
-        <span class="matrix-label">${cls.form_fa}</span>
-        <span class="matrix-count">${cnt > 0 ? `${toFaNum(cnt)} نمونه` : "ثبت‌نشده"}</span>
-      `;
+      if (cnt > 0 && latest) {
+        cell.innerHTML = `
+          <canvas class="matrix-preview-canvas" aria-hidden="true"></canvas>
+          <span class="matrix-label">${cls.display_alt || cls.display} · ${cls.form_fa}</span>
+          <span class="matrix-count">${toFaNum(cnt)} نمونه</span>
+        `;
+        renderMiniGlyphCanvas(cell.querySelector(".matrix-preview-canvas"), latest, { width: 66, height: 44, lineWidth: 2.0, padX: 8, padY: 6 });
+      } else {
+        cell.innerHTML = `
+          <span class="matrix-glyph">${cls.display_alt || cls.display}</span>
+          <span class="matrix-label">${cls.form_fa}</span>
+          <span class="matrix-count">ثبت‌نشده</span>
+        `;
+      }
       cell.onclick = () => { closeSheet(); selectClassAnimated(cls.id, false); };
       grid.appendChild(cell);
     }
@@ -1474,15 +1749,15 @@
 
   async function refreshStats() {
     if (state.apiBase === null) {
-      state.stats = mergeStatsWithLocal(buildEmptyStats(state.spec));
+      state.stats = mergeStatsWithLocal(buildEmptyStats(state.spec), false);
       updateStudioPrompt();
       return;
     }
     try {
       const serverStats = await fetch(`${state.apiBase}/api/stats?writer_id=${encodeURIComponent(state.writerId)}`).then((r) => r.json());
-      state.stats = mergeStatsWithLocal(serverStats);
+      state.stats = mergeStatsWithLocal(serverStats, true);
     } catch {
-      state.stats = mergeStatsWithLocal(buildEmptyStats(state.spec));
+      state.stats = mergeStatsWithLocal(buildEmptyStats(state.spec), false);
     }
     updateStudioPrompt();
   }
@@ -1514,14 +1789,16 @@
     for (const c of specRes.classes) state.byKey[c.key] = c;
 
     let baseStats = buildEmptyStats(specRes);
+    let serverOk = false;
     if (state.apiBase !== null) {
       try {
         baseStats = await fetch(`${state.apiBase}/api/stats?writer_id=${encodeURIComponent(state.writerId)}`).then((r) => r.json());
+        serverOk = true;
       } catch {
         state.apiBase = null;
       }
     }
-    state.stats = mergeStatsWithLocal(baseStats);
+    state.stats = mergeStatsWithLocal(baseStats, serverOk);
 
     const savedWriter = localStorage.getItem("qalam_writer");
     if (savedWriter) {
@@ -1555,6 +1832,13 @@
     $("btn-finish-onb").addEventListener("click", () => enterStudio("onb"));
     $("onb-writer-input").addEventListener("keydown", (e) => { if (e.key === "Enter") enterStudio("onb"); });
 
+    // Delete Confirmation Alert
+    $("btn-confirm-no").addEventListener("click", closeDeleteConfirm);
+    $("btn-confirm-yes").addEventListener("click", executeDeleteSample);
+    $("confirm-backdrop").addEventListener("click", (e) => {
+      if (e.target === $("confirm-backdrop")) closeDeleteConfirm();
+    });
+
     // Studio header & sheet
     $("btn-open-menu").addEventListener("click", () => openSheet("menu"));
     $("btn-open-stitch").addEventListener("click", () => openSheet("stitch"));
@@ -1580,7 +1864,7 @@
     }
 
     $("sheet-writer-input").addEventListener("change", (e) => {
-      const v = e.target.value.trim() || "amin";
+      const v = e.target.value.trim() || "دوست من";
       localStorage.setItem("qalam_writer", v);
     });
 
@@ -1653,6 +1937,10 @@
     // Keyboard shortcuts
     window.addEventListener("keydown", (e) => {
       if (document.activeElement && ["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+      if (!$("confirm-backdrop").hidden) {
+        if (e.key === "Escape") closeDeleteConfirm();
+        return;
+      }
       if (!$("sheet-backdrop").hidden) {
         if (e.key === "Escape") closeSheet();
         return;

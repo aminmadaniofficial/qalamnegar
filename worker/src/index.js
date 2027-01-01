@@ -63,13 +63,17 @@ export default {
     if (request.method === "GET" && path === "/api/stats") {
       const writerId = cleanWriterId(url.searchParams.get("writer_id"));
       const counts = {};
-      for (let i = 0; i < TOTAL_CLASSES; i++) counts[String(i)] = 0;
+      const samplesByClass = {};
+      for (let i = 0; i < TOTAL_CLASSES; i++) {
+        counts[String(i)] = 0;
+        samplesByClass[String(i)] = [];
+      }
       const latest = {};
       let totalSamples = 0;
 
       if (writerId) {
         const { results } = await env.DB.prepare(
-          "SELECT sample_id, class_id, payload_json FROM samples WHERE writer_id = ? ORDER BY ts ASC"
+          "SELECT sample_id, ts, class_id, payload_json FROM samples WHERE writer_id = ? ORDER BY ts ASC"
         ).bind(writerId).all();
 
         for (const row of results || []) {
@@ -82,8 +86,9 @@ export default {
             const rawCompact = (p.strokes || [])
               .filter((st) => Array.isArray(st) && st.length >= 1)
               .map((st) => st.map((pt) => [Number(pt.x.toFixed(4)), Number(pt.y.toFixed(4))]));
-            latest[cid] = {
+            const compactSample = {
               sample_id: row.sample_id,
+              ts: Number(row.ts || p.ts || 0),
               raw_strokes: rawCompact,
               ctrl: p.ctrl || null,
               ctrl_strokes: p.ctrl_strokes || null,
@@ -92,6 +97,8 @@ export default {
               anchors: p.anchors || null,
               pen_width: p.pen_width || 1.0,
             };
+            latest[cid] = compactSample;
+            samplesByClass[cid].push(compactSample);
           } catch {
             // Skip malformed record
           }
@@ -108,6 +115,7 @@ export default {
         total_classes: TOTAL_CLASSES,
         counts,
         latest,
+        samples_by_class: samplesByClass,
       });
     }
 

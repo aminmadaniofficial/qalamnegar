@@ -79,7 +79,7 @@
             <circle cx="298" cy="42" r="4" fill="#34c759" />
             <circle cx="72" cy="64" r="4" fill="#0071ec" />
           </svg>
-          <span class="demo-caption">ثبت حرکت قلم روی ۷۰ شکل پایه فارسی (بدنه حروف و ارقام)</span>
+          <span class="demo-caption">ثبت حرکت قلم روی ۷۵ شکل پایه فارسی (بدنه حروف، ارقام و علامت‌ها)</span>
         </div>
         <div class="onb-nav-row stagger-4">
           <button type="button" class="btn-apple-secondary" data-onb-prev>قبلی</button>
@@ -108,8 +108,8 @@
           <div class="guide-item">
             <div class="guide-num" aria-hidden="true">۳</div>
             <div class="guide-text">
-              <h3>آیا لازم است همه ۷۰ حرف را پر کنی؟</h3>
-              <p><strong>نه، اجباری نیست!</strong> هر چند تا بنویسی همان لحظه ذخیره می‌شود. اما اگر یک دور کامل (۷۰ رسم، حدود ۶ دقیقه) را پر کنی، مدل سبک دستخط تو را یکدست و کامل یاد می‌گیرد.</p>
+              <h3>آیا لازم است همه ۷۵ رسم را پر کنی؟</h3>
+              <p><strong>نه، اجباری نیست!</strong> هر چند تا بنویسی همان لحظه ذخیره می‌شود. اما اگر یک دور کامل (۷۵ رسم، حدود ۶ دقیقه) را پر کنی، مدل سبک دستخط تو را یکدست و کامل یاد می‌گیرد.</p>
             </div>
           </div>
         </div>
@@ -197,6 +197,18 @@
           <svg width="32" height="32" viewBox="0 0 256 256" fill="currentColor"><path d="m232.49 80.49l-128 128a12 12 0 0 1-17 0l-56-56a12 12 0 1 1 17-17L96 183L215.51 63.51a12 12 0 0 1 17 17Z"/></svg>
         </div>
       </div>
+
+      <!-- Previously Recorded Samples for Current Glyph (with subtle × delete) -->
+      <section class="recorded-tray" id="recorded-tray" hidden aria-label="نمونه‌های ثبت‌شده قبلی">
+        <div class="recorded-tray-head">
+          <div class="recorded-tray-title">
+            <span>دستخط‌های ثبت‌شده قبلی تو</span>
+            <span class="recorded-count-pill" id="recorded-count-pill">۰ نمونه</span>
+          </div>
+          <span class="recorded-tray-hint">برای افزودن جدید، روی بوم بالا بکش</span>
+        </div>
+        <div class="recorded-strip" id="recorded-strip"></div>
+      </section>
     </main>
 
     <!-- Minimal Floating Bottom Dock (Dual dot-above & dot-below support) -->
@@ -236,7 +248,7 @@
     <div class="apple-sheet" id="apple-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
       <div class="sheet-grabber" aria-hidden="true"></div>
       <div class="sheet-head">
-        <h2 class="sheet-title" id="sheet-title">فهرست ۷۰ رسم</h2>
+        <h2 class="sheet-title" id="sheet-title">فهرست ۷۵ رسم</h2>
         <button type="button" class="sheet-close" id="btn-close-sheet" aria-label="بستن">بستن</button>
       </div>
 
@@ -253,7 +265,7 @@
         <div class="sheet-meta-row">
           <div class="sheet-stat">
             <strong id="sheet-total-samples">۰ نمونه</strong>
-            <span id="sheet-covered-text">۰ از ۷۰ رسم پوشش داده شده</span>
+            <span id="sheet-covered-text">۰ از ۷۵ رسم پوشش داده شده</span>
           </div>
           <div class="writer-inline">
             <label for="sheet-writer-input">نویسنده:</label>
@@ -317,6 +329,14 @@
 
       <!-- Panel 3: Live Persian Word Stitcher -->
       <div class="sheet-body" id="sheet-panel-stitch" hidden>
+        <div class="stitch-notice" role="note">
+          <div class="stitch-notice-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor"><path d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24m0 192a88 88 0 1 1 88-88a88.1 88.1 0 0 1-88 88m16-40a8 8 0 0 1-8 8a16 16 0 0 1-16-16v-40a8 8 0 0 1 0-16a16 16 0 0 1 16 16v40a8 8 0 0 1 8 8m-32-92a12 12 0 1 1 12 12a12 12 0 0 1-12-12"/></svg>
+          </div>
+          <p class="stitch-notice-text">
+            <strong>توجه:</strong> این بخش هنوز مدل هوش مصنوعی نیست؛ کلمات اینجا صرفاً با چسباندن مستقیم رسم‌های ثبت‌شده‌ی خودت کنار هم ساخته می‌شوند تا اتصال و نقطه‌گذاری آن‌ها را بررسی کنی. الان در حال جمع‌آوری داده‌ها هستیم تا مدل هوش مصنوعی واقعی را روی دستخط‌ها آموزش دهیم.
+          </p>
+        </div>
         <p class="sheet-desc">یک جمله فارسی بنویس تا رسم‌های ضبط‌شده خودت با اتصال پیوسته و نقطه‌گذاری بالا و پایین روی کاغذ کشیده شوند.</p>
         <div class="stitch-bar">
           <input id="stitch-input" class="apple-name-input stitch-field" type="text" value="سلام دنیا ۱۴۰۵" placeholder="متن فارسی بنویس..." />
@@ -335,6 +355,23 @@
           <canvas id="stitch-canvas" aria-label="پیش‌نمایش دستخط متصل فارسی"></canvas>
         </div>
         <div class="stitch-missing" id="stitch-missing" hidden></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLE IN-APP CONFIRMATION ALERT (Delete Recorded Sample)              -->
+  <!-- ===================================================================== -->
+  <div class="alert-backdrop" id="confirm-backdrop" hidden>
+    <div class="apple-alert" id="apple-alert" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-desc">
+      <div class="alert-preview-wrap">
+        <canvas id="confirm-preview-canvas" class="alert-preview-canvas" aria-hidden="true"></canvas>
+      </div>
+      <h3 class="alert-title" id="confirm-title">آیا مطمئنی می‌خوای حذف کنی؟</h3>
+      <p class="alert-desc" id="confirm-desc">این نمونه ثبت‌شده حذف می‌شه و می‌تونی هر زمان خواستی نمونه جدید بکشی.</p>
+      <div class="alert-actions">
+        <button type="button" class="btn-apple-secondary" id="btn-confirm-no">نه</button>
+        <button type="button" class="btn-apple-destructive" id="btn-confirm-yes">آره، حذف کن</button>
       </div>
     </div>
   </div>

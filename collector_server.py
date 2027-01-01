@@ -199,6 +199,7 @@ class CollectorHandler(BaseHTTPRequestHandler):
             writer_id = safe_writer_id(qs.get("writer_id", [""])[0])
             counts_by_id: dict[str, int] = {str(c["id"]): 0 for c in CLASSES}
             latest_by_id: dict[str, dict] = {}
+            samples_by_class: dict[str, list[dict]] = {str(c["id"]): [] for c in CLASSES}
             user_samples: list[dict] = []
 
             if writer_id:
@@ -214,8 +215,9 @@ class CollectorHandler(BaseHTTPRequestHandler):
                             for st in (s.get("strokes") or [])
                             if len(st) >= 1
                         ]
-                        latest_by_id[cid] = {
+                        compact_sample = {
                             "sample_id": s.get("sample_id"),
+                            "ts": s.get("ts", 0),
                             "raw_strokes": raw_compact,
                             "ctrl": s.get("ctrl"),
                             "ctrl_strokes": s.get("ctrl_strokes"),
@@ -224,6 +226,8 @@ class CollectorHandler(BaseHTTPRequestHandler):
                             "anchors": s.get("anchors"),
                             "pen_width": s.get("pen_width", 1.0),
                         }
+                        latest_by_id[cid] = compact_sample
+                        samples_by_class[cid].append(compact_sample)
 
             covered = sum(1 for v in counts_by_id.values() if v > 0)
             target_per_class = 1
@@ -237,6 +241,7 @@ class CollectorHandler(BaseHTTPRequestHandler):
                 "total_classes": len(CLASSES),
                 "counts": counts_by_id,
                 "latest": latest_by_id,
+                "samples_by_class": samples_by_class,
             })
             return
 

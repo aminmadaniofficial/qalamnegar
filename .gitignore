@@ -1,5 +1,6 @@
-# Local collected handwriting datasets (kept private by default)
+# Local collected handwriting datasets & generated images (kept private by default)
 data/
+outputs/
 __pycache__/
 *.pyc
 .venv/
