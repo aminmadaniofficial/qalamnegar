@@ -1,0 +1,6 @@
+# Local collected handwriting datasets (kept private by default)
+data/
+__pycache__/
+*.pyc
+.venv/
+.DS_Store

@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" />
+  <title>قلم‌نگار — سلام، دوست من</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- ===================================================================== -->
+  <!-- PHASE A1: RETURNING USER "WELCOME BACK" SCREEN                        -->
+  <!-- ===================================================================== -->
+  <section class="welcome-back-shell is-hidden" id="welcome-back-shell" aria-label="خوش برگشتی">
+    <div class="wb-stage">
+      <div class="onb-emblem wb-stagger-1" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 256 256" fill="currentColor">
+          <path d="M252 92.68a19.86 19.86 0 0 0-5.86-14.14L177.46 9.85a20 20 0 0 0-28.29 0l-27.82 27.82l-57.24 21.47A20 20 0 0 0 51.4 74.58L28.16 214A12 12 0 0 0 40 228a12 12 0 0 0 2-.16l139.45-23.25a20.07 20.07 0 0 0 15.44-12.7l21.46-57.25l27.82-27.82A19.85 19.85 0 0 0 252 92.68m-76.8 88.62L75 198l33-33a34 34 0 1 0-17-17l-33 33L74.7 80.8L125 61.94L194.05 131ZM112 134a10 10 0 1 1 10 10a10 10 0 0 1-10-10m96-23l-63-63l18.34-18.34l63 63Z"/>
+        </svg>
+      </div>
+      <h1 class="hello-title wb-stagger-2" id="wb-title">همه چی آماده‌ست، بریم؟</h1>
+      <p class="onb-lead wb-stagger-3" id="wb-subtitle">خوش برگشتی! از ادامه رسم‌های باقی‌مانده شروع می‌کنیم.</p>
+      <div class="wb-actions wb-stagger-4">
+        <button type="button" class="btn-apple-hero" id="btn-wb-go">
+          <span>برو بریم</span>
+          <svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M168.49 199.51a12 12 0 0 1-17 17l-80-80a12 12 0 0 1 0-17l80-80a12 12 0 0 1 17 17L97 128Z"/></svg>
+        </button>
+        <button type="button" class="plain-link wb-guide-btn" id="btn-wb-guide">مرور معرفی و راهنما</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- PHASE A2: FIRST-VISIT APPLE "HELLO" ONBOARDING FLOW                   -->
+  <!-- ===================================================================== -->
+  <section class="onboarding-shell is-hidden" id="onboarding-shell" aria-label="معرفی قلم‌نگار">
+    <header class="onb-topbar">
+      <button type="button" class="plain-link" id="btn-skip-onb">رد کردن</button>
+    </header>
+
+    <div class="onb-stage" id="onb-stage">
+      <!-- STEP 0: Iconic "Hello" Screen -->
+      <article class="onb-slide is-active" data-step="0" aria-hidden="false">
+        <div class="hello-art" aria-hidden="true">
+          <svg class="hello-svg" viewBox="0 0 320 96" fill="none">
+            <path class="hello-path"
+              d="M286 58 C272 22, 244 22, 232 54 C224 74, 206 74, 198 52 C192 34, 174 34, 166 56 C158 76, 134 74, 126 48 C118 22, 92 24, 80 56 C70 76, 48 68, 34 54"
+              stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+            <circle class="hello-dot" cx="294" cy="40" r="3.5" fill="currentColor" />
+          </svg>
+        </div>
+        <h1 class="hello-title stagger-1">سلام، دوست من</h1>
+        <p class="onb-lead stagger-2">
+          خوش اومدی به <strong class="ink-strong">قلم‌نگار</strong>؛ یک قدم ساده برای ساخت دستخط فارسیِ واقعی با هوش مصنوعی.
+        </p>
+        <div class="onb-cta-wrap stagger-3">
+          <button type="button" class="btn-apple-primary" data-onb-next>
+            <span>شروع کنیم</span>
+            <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M168.49 199.51a12 12 0 0 1-17 17l-80-80a12 12 0 0 1 0-17l80-80a12 12 0 0 1 17 17L97 128Z"/></svg>
+          </button>
+        </div>
+      </article>
+
+      <!-- STEP 1: What we are building -->
+      <article class="onb-slide" data-step="1" aria-hidden="true">
+        <div class="onb-emblem stagger-1" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 256 256" fill="currentColor">
+            <path d="M252 92.68a19.86 19.86 0 0 0-5.86-14.14L177.46 9.85a20 20 0 0 0-28.29 0l-27.82 27.82l-57.24 21.47A20 20 0 0 0 51.4 74.58L28.16 214A12 12 0 0 0 40 228a12 12 0 0 0 2-.16l139.45-23.25a20.07 20.07 0 0 0 15.44-12.7l21.46-57.25l27.82-27.82A19.85 19.85 0 0 0 252 92.68m-76.8 88.62L75 198l33-33a34 34 0 1 0-17-17l-33 33L74.7 80.8L125 61.94L194.05 131ZM112 134a10 10 0 1 1 10 10a10 10 0 0 1-10-10m96-23l-63-63l18.34-18.34l63 63Z"/>
+          </svg>
+        </div>
+        <h2 class="onb-title stagger-2">دنبال چی هستیم؟</h2>
+        <p class="onb-body stagger-3">
+          می‌خواهیم یک مدل هوش مصنوعی خیلی کوچک بسازیم که به جای فونت‌های خشک کامپیوتری، <strong>مسیر واقعی حرکت دست</strong> را یاد بگیرد و هر متن فارسی را زنده و طبیعی بنویسد.
+        </p>
+        <div class="onb-visual-demo stagger-3" aria-hidden="true">
+          <svg viewBox="0 0 360 88" fill="none">
+            <line x1="24" y1="58" x2="336" y2="58" stroke="#d2d2d7" stroke-width="1.2" />
+            <path class="demo-stroke" d="M298 42 C292 60, 274 60, 266 56 C252 50, 240 58, 224 58 C212 58, 204 42, 198 58 C184 58, 166 58, 152 58 C142 58, 134 26, 134 22 C134 46, 128 60, 108 60 C92 60, 82 54, 72 64" stroke="#1d1d1f" stroke-width="3.5" stroke-linecap="round" />
+            <circle cx="298" cy="42" r="4" fill="#34c759" />
+            <circle cx="72" cy="64" r="4" fill="#0071ec" />
+          </svg>
+          <span class="demo-caption">ثبت حرکت قلم روی ۷۰ شکل پایه فارسی (بدنه حروف و ارقام)</span>
+        </div>
+        <div class="onb-nav-row stagger-4">
+          <button type="button" class="btn-apple-secondary" data-onb-prev>قبلی</button>
+          <button type="button" class="btn-apple-primary" data-onb-next>بعدی</button>
+        </div>
+      </article>
+
+      <!-- STEP 2: Honest Guidelines -->
+      <article class="onb-slide" data-step="2" aria-hidden="true">
+        <h2 class="onb-title stagger-1">چند نکته ساده پیش از شروع</h2>
+        <div class="guide-list stagger-2">
+          <div class="guide-item">
+            <div class="guide-num" aria-hidden="true">۱</div>
+            <div class="guide-text">
+              <h3>حتماً با خط واقعی خودت بنویس</h3>
+              <p>نیازی به خوشنویسی یا تقلید از الگو نیست؛ به محض شروع نوشتن الگو محو می‌شود تا دقیقاً مثل روی کاغذ، راحت و طبیعی بنویسی.</p>
+            </div>
+          </div>
+          <div class="guide-item">
+            <div class="guide-num" aria-hidden="true">۲</div>
+            <div class="guide-text">
+              <h3>فقط بدنه بدون نقطه را بکش</h3>
+              <p>نقطه‌های بالا و پایین، سرکش ک و گ، و کلاه آ را خود سیستم جداگانه می‌گذارد. اگر لازم بود می‌توانی وسط کار قلم را برداری.</p>
+            </div>
+          </div>
+          <div class="guide-item">
+            <div class="guide-num" aria-hidden="true">۳</div>
+            <div class="guide-text">
+              <h3>آیا لازم است همه ۷۰ حرف را پر کنی؟</h3>
+              <p><strong>نه، اجباری نیست!</strong> هر چند تا بنویسی همان لحظه ذخیره می‌شود. اما اگر یک دور کامل (۷۰ رسم، حدود ۶ دقیقه) را پر کنی، مدل سبک دستخط تو را یکدست و کامل یاد می‌گیرد.</p>
+            </div>
+          </div>
+        </div>
+        <div class="onb-nav-row stagger-3">
+          <button type="button" class="btn-apple-secondary" data-onb-prev>قبلی</button>
+          <button type="button" class="btn-apple-primary" data-onb-next>بعدی</button>
+        </div>
+      </article>
+
+      <!-- STEP 3: Writer Name & Start -->
+      <article class="onb-slide" data-step="3" aria-hidden="true">
+        <div class="onb-emblem stagger-1" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 256 256" fill="currentColor">
+            <path d="m199 125.31l-49.88-18.39L130.69 57a19.92 19.92 0 0 0-37.38 0l-18.39 49.92L25 125.31a19.92 19.92 0 0 0 0 37.38l49.88 18.39L93.31 231a19.92 19.92 0 0 0 37.38 0l18.39-49.88L199 162.69a19.92 19.92 0 0 0 0-37.38m-63.38 35.16a12 12 0 0 0-7.11 7.11L112 212.28l-16.47-44.7a12 12 0 0 0-7.11-7.11L43.72 144l44.7-16.47a12 12 0 0 0 7.11-7.11L112 75.72l16.47 44.7a12 12 0 0 0 7.11 7.11l44.7 16.47Z"/>
+          </svg>
+        </div>
+        <h2 class="onb-title stagger-2">دستخطت به چه نامی ثبت بشه؟</h2>
+        <p class="onb-body stagger-3">
+          یک اسم یا نام مستعار کوتاه بنویس تا نمونه‌های دستخطت با هم در یک مجموعه ذخیره شوند.
+        </p>
+        <div class="name-input-wrap stagger-3">
+          <label for="onb-writer-input" class="sr-only">نام نویسنده</label>
+          <input id="onb-writer-input" class="apple-name-input" type="text" value="" maxlength="32" autocomplete="off" placeholder="مثلاً: سارا یا نیما" />
+        </div>
+        <div class="onb-nav-row stagger-4">
+          <button type="button" class="btn-apple-secondary" data-onb-prev>قبلی</button>
+          <button type="button" class="btn-apple-primary" id="btn-finish-onb">
+            <span>شروع نوشتن</span>
+            <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M168.49 199.51a12 12 0 0 1-17 17l-80-80a12 12 0 0 1 0-17l80-80a12 12 0 0 1 17 17L97 128Z"/></svg>
+          </button>
+        </div>
+      </article>
+    </div>
+
+    <footer class="onb-footer">
+      <div class="page-dots" role="tablist" aria-label="مراحل معرفی">
+        <button type="button" class="page-dot is-active" data-goto-step="0" aria-label="مرحله ۱" aria-selected="true"></button>
+        <button type="button" class="page-dot" data-goto-step="1" aria-label="مرحله ۲" aria-selected="false"></button>
+        <button type="button" class="page-dot" data-goto-step="2" aria-label="مرحله ۳" aria-selected="false"></button>
+        <button type="button" class="page-dot" data-goto-step="3" aria-label="مرحله ۴" aria-selected="false"></button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- PHASE B: FULL-SCREEN MINIMAL APPLE WRITING STUDIO                     -->
+  <!-- ===================================================================== -->
+  <section class="studio-shell is-hidden" id="studio-shell" aria-label="صفحه نوشتن">
+    <div class="top-progress" aria-hidden="true">
+      <div class="top-progress-bar" id="top-progress-bar"></div>
+    </div>
+
+    <header class="studio-header glass-bar">
+      <div class="header-group">
+        <button type="button" class="pill-btn-quiet" id="btn-open-menu" aria-label="فهرست رسم‌ها و اشتراک‌گذاری">
+          <svg width="17" height="17" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M200 36H56a20 20 0 0 0-20 20v144a20 20 0 0 0 20 20h144a20 20 0 0 0 20-20V56a20 20 0 0 0-20-20m-4 80h-56V60h56Zm-80-56v56H60V60Zm-56 80h56v56H60Zm80 56v-56h56v56Z"/></svg>
+          <span>فهرست رسم‌ها</span>
+        </button>
+        <span class="step-counter" id="step-counter">۱ از ۷۵</span>
+      </div>
+
+      <div class="header-group">
+        <button type="button" class="pill-btn-quiet" id="btn-toggle-ghost" aria-pressed="true" title="نمایش الگوی کم‌رنگ پیش از شروع کشیدن">
+          <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M251 123.13c-.37-.81-9.13-20.26-28.48-39.61C196.63 57.67 164 44 128 44S59.37 57.67 33.51 83.52C14.16 102.87 5.4 122.32 5 123.13a12.08 12.08 0 0 0 0 9.75c.37.82 9.13 20.26 28.49 39.61C59.37 198.34 92 212 128 212s68.63-13.66 94.48-39.51c19.36-19.35 28.12-38.79 28.49-39.61a12.08 12.08 0 0 0 .03-9.75m-46.06 33C183.47 177.27 157.59 188 128 188s-55.47-10.73-76.91-31.88A130.4 130.4 0 0 1 29.52 128a130.5 130.5 0 0 1 21.57-28.11C72.54 78.73 98.41 68 128 68s55.46 10.73 76.91 31.89A130.4 130.4 0 0 1 226.48 128a130.5 130.5 0 0 1-21.57 28.12ZM128 84a44 44 0 1 0 44 44a44.05 44.05 0 0 0-44-44m0 64a20 20 0 1 1 20-20a20 20 0 0 1-20 20"/></svg>
+          <span class="hide-xs">الگو</span>
+        </button>
+        <button type="button" class="pill-btn-quiet" id="btn-open-stitch" aria-label="آزمایش اتصال کلمات">
+          <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="m199 125.31l-49.88-18.39L130.69 57a19.92 19.92 0 0 0-37.38 0l-18.39 49.92L25 125.31a19.92 19.92 0 0 0 0 37.38l49.88 18.39L93.31 231a19.92 19.92 0 0 0 37.38 0l18.39-49.88L199 162.69a19.92 19.92 0 0 0 0-37.38m-63.38 35.16a12 12 0 0 0-7.11 7.11L112 212.28l-16.47-44.7a12 12 0 0 0-7.11-7.11L43.72 144l44.7-16.47a12 12 0 0 0 7.11-7.11L112 75.72l16.47 44.7a12 12 0 0 0 7.11 7.11l44.7 16.47Z"/></svg>
+          <span class="hide-xs">تست کلمه</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="studio-main">
+      <div class="prompt-block" id="prompt-block">
+        <div class="prompt-kicker" id="prompt-kicker">الف تنها · هنوز ثبت نشده</div>
+        <h1 class="prompt-heading" id="prompt-heading">حرف «ا» را بکش</h1>
+        <div class="prompt-sub" id="prompt-sub"></div>
+      </div>
+
+      <div class="paper-stage" id="paper-stage">
+        <canvas id="draw-canvas" aria-label="بوم نوشتن حرف فارسی"></canvas>
+        <div class="paper-hint" id="paper-hint">با دستخط خودت بکش</div>
+        <div class="saved-flash" id="saved-flash" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 256 256" fill="currentColor"><path d="m232.49 80.49l-128 128a12 12 0 0 1-17 0l-56-56a12 12 0 1 1 17-17L96 183L215.51 63.51a12 12 0 0 1 17 17Z"/></svg>
+        </div>
+      </div>
+    </main>
+
+    <!-- Minimal Floating Bottom Dock (Dual dot-above & dot-below support) -->
+    <footer class="studio-dock-wrap">
+      <div class="studio-dock glass-bar">
+        <button type="button" class="dock-btn-icon" id="btn-prev" aria-label="حرف قبلی">
+          <svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="m184.49 136.49l-80 80a12 12 0 0 1-17-17L159 128L87.51 56.49a12 12 0 1 1 17-17l80 80a12 12 0 0 1-.02 17"/></svg>
+        </button>
+
+        <button type="button" class="dock-btn-ghost" id="btn-clear" disabled>
+          <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M236 144a68.07 68.07 0 0 1-68 68H80a12 12 0 0 1 0-24h88a44 44 0 0 0 0-88H61l27.52 27.51a12 12 0 0 1-17 17l-48-48a12 12 0 0 1 0-17l48-48a12 12 0 1 1 17 17L61 76h107a68.08 68.08 0 0 1 68 68"/></svg>
+          <span>پاک کن</span>
+        </button>
+
+        <button type="button" class="dock-btn-ghost" id="btn-anchor-above" hidden aria-pressed="false">
+          <span class="dot-ind dot-orange" aria-hidden="true"></span>
+          <span id="btn-anchor-above-text">نقطه بالا</span>
+        </button>
+
+        <button type="button" class="dock-btn-ghost" id="btn-anchor-below" hidden aria-pressed="false">
+          <span class="dot-ind dot-teal" aria-hidden="true"></span>
+          <span id="btn-anchor-below-text">نقطه پایین</span>
+        </button>
+
+        <button type="button" class="btn-apple-primary dock-primary" id="btn-next-save">
+          <span id="btn-next-label">بعدی</span>
+          <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M168.49 199.51a12 12 0 0 1-17 17l-80-80a12 12 0 0 1 0-17l80-80a12 12 0 0 1 17 17L97 128Z"/></svg>
+        </button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- APPLE SHEET MODAL: 70 RASMS / SHARE & QR CARD / LIVE STITCHER         -->
+  <!-- ===================================================================== -->
+  <div class="sheet-backdrop" id="sheet-backdrop" hidden>
+    <div class="apple-sheet" id="apple-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h2 class="sheet-title" id="sheet-title">فهرست ۷۰ رسم</h2>
+        <button type="button" class="sheet-close" id="btn-close-sheet" aria-label="بستن">بستن</button>
+      </div>
+
+      <!-- Segmented Switcher inside Menu Sheet: 70 Rasms vs Share & Card -->
+      <div class="sheet-seg-wrap" id="sheet-seg-wrap">
+        <div class="apple-segmented" role="tablist" aria-label="بخش‌های فهرست">
+          <button type="button" class="seg-btn is-selected" data-sheet-tab="menu" role="tab" aria-selected="true">فهرست رسم‌ها</button>
+          <button type="button" class="seg-btn" data-sheet-tab="share" role="tab" aria-selected="false">اشتراک‌گذاری و کارت</button>
+        </div>
+      </div>
+
+      <!-- Panel 1: 70 Rasms Matrix (NO JSONL download, NO replay intro) -->
+      <div class="sheet-body" id="sheet-panel-menu">
+        <div class="sheet-meta-row">
+          <div class="sheet-stat">
+            <strong id="sheet-total-samples">۰ نمونه</strong>
+            <span id="sheet-covered-text">۰ از ۷۰ رسم پوشش داده شده</span>
+          </div>
+          <div class="writer-inline">
+            <label for="sheet-writer-input">نویسنده:</label>
+            <input id="sheet-writer-input" type="text" value="" maxlength="32" placeholder="نام تو" />
+          </div>
+        </div>
+
+        <div class="sheet-toggles">
+          <span class="sheet-desc">برای ویرایش یا ثبت مجدد، روی هر رسم کلیک کن.</span>
+          <button type="button" class="pill-btn-quiet" id="btn-jump-share">
+            <svg width="15" height="15" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M220 112v96a20 20 0 0 1-20 20H56a20 20 0 0 1-20-20v-96a20 20 0 0 1 20-20h20a12 12 0 0 1 0 24H60v88h136v-88h-16a12 12 0 0 1 0-24h20a20 20 0 0 1 20 20M96.49 72.49L116 53v83a12 12 0 0 0 24 0V53l19.51 19.52a12 12 0 1 0 17-17l-40-40a12 12 0 0 0-17 0l-40 40a12 12 0 1 0 17 17Z"/></svg>
+            <span>دعوت و اشتراک‌گذاری</span>
+          </button>
+        </div>
+
+        <div class="matrix-grid" id="matrix-grid"></div>
+      </div>
+
+      <!-- Panel 2: Share Link, QR Code, Social Share & Apple Shareable Postcard -->
+      <div class="sheet-body" id="sheet-panel-share" hidden>
+        <div class="share-qr-card">
+          <div class="qr-frame">
+            <canvas id="share-qr-canvas" aria-label="کد QR لینک قلم‌نگار"></canvas>
+          </div>
+          <div class="share-qr-copy">
+            <h3 class="share-heading">دوستات رو دعوت کن با خط خودشون بنویسن</h3>
+            <p class="sheet-desc">کد QR را با دوربین گوشی اسکن کن یا لینک زیر را در تلگرام، واتساپ و شبکه‌های اجتماعی بفرست.</p>
+            <div class="share-link-box">
+              <span class="share-url mono" id="share-url-text"></span>
+              <button type="button" class="pill-btn-quiet" id="btn-copy-link">کپی لینک</button>
+            </div>
+            <div class="social-row">
+              <button type="button" class="btn-apple-primary btn-sm" id="btn-native-share">اشتراک‌گذاری</button>
+              <a class="pill-btn-quiet" id="link-share-tg" target="_blank" rel="noopener">تلگرام</a>
+              <a class="pill-btn-quiet" id="link-share-wa" target="_blank" rel="noopener">واتساپ</a>
+              <a class="pill-btn-quiet" id="link-share-x" target="_blank" rel="noopener">ایکس (X)</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-gen-box">
+          <div class="card-gen-head">
+            <div>
+              <h3 class="share-heading">کارت تصویری دستخط تو برای اشتراک‌گذاری</h3>
+              <p class="sheet-desc">یک جمله کوتاه بنویس تا کارت خوشگل با دستخط خودت و کد QR آماده دانلود و استوری بشه.</p>
+            </div>
+          </div>
+          <div class="stitch-bar">
+            <input id="card-phrase-input" class="apple-name-input stitch-field" type="text" value="سلام دنیا" maxlength="36" placeholder="عبارت روی کارت (مثلاً: سلام دنیا)" />
+            <button type="button" class="btn-apple-secondary btn-sm" id="btn-refresh-card">به‌روزرسانی کارت</button>
+          </div>
+          <div class="share-card-preview-wrap">
+            <canvas id="share-card-canvas" class="share-card-preview" aria-label="پیش‌نمایش کارت تصویری اشتراک‌گذاری"></canvas>
+          </div>
+          <div class="card-gen-actions">
+            <button type="button" class="btn-apple-primary" id="btn-download-card">ذخیره عکس کارت (PNG)</button>
+            <button type="button" class="btn-apple-secondary" id="btn-share-card-img">ارسال عکس</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 3: Live Persian Word Stitcher -->
+      <div class="sheet-body" id="sheet-panel-stitch" hidden>
+        <p class="sheet-desc">یک جمله فارسی بنویس تا رسم‌های ضبط‌شده خودت با اتصال پیوسته و نقطه‌گذاری بالا و پایین روی کاغذ کشیده شوند.</p>
+        <div class="stitch-bar">
+          <input id="stitch-input" class="apple-name-input stitch-field" type="text" value="سلام دنیا ۱۴۰۵" placeholder="متن فارسی بنویس..." />
+          <button type="button" class="btn-apple-primary" id="btn-stitch-go">بنویس</button>
+        </div>
+        <div class="stitch-presets">
+          <button type="button" class="pill-btn-quiet" data-preset="سلام دنیا ۱۴۰۵">سلام دنیا ۱۴۰۵</button>
+          <button type="button" class="pill-btn-quiet" data-preset="قلم‌نگار فارسی">قلم‌نگار فارسی</button>
+          <button type="button" class="pill-btn-quiet" data-preset="باران بهاری">باران بهاری</button>
+          <label class="tightness-control">
+            <span>فشردگی اتصال</span>
+            <input type="range" id="stitch-tightness" min="0" max="100" value="78" />
+          </label>
+        </div>
+        <div class="stitch-paper">
+          <canvas id="stitch-canvas" aria-label="پیش‌نمایش دستخط متصل فارسی"></canvas>
+        </div>
+        <div class="stitch-missing" id="stitch-missing" hidden></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiet Floating Toast -->
+  <div class="toast-host" aria-live="polite" aria-atomic="true">
+    <div class="toast-chip" id="toast-chip" hidden></div>
+  </div>
+
+  <script src="./qr.js"></script>
+  <script src="./shaper.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

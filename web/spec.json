@@ -1,0 +1,1296 @@
+{
+  "classes": [
+    {
+      "key": "alef_iso",
+      "display": "ا",
+      "form_fa": "تنها",
+      "title_fa": "الف تنها (ا / آ)",
+      "group": "non_connect",
+      "connect_right": false,
+      "connect_left": false,
+      "mark_hint": "dot_above",
+      "examples": [
+        "آب",
+        "ایران",
+        "امید"
+      ],
+      "id": 0,
+      "display_alt": "ا"
+    },
+    {
+      "key": "alef_fin",
+      "display": "ـا",
+      "form_fa": "چسبان آخر",
+      "title_fa": "الف آخر متصل",
+      "group": "non_connect",
+      "connect_right": true,
+      "connect_left": false,
+      "mark_hint": "none",
+      "examples": [
+        "ما",
+        "بابا",
+        "دریا"
+      ],
+      "id": 1,
+      "display_alt": "ـا"
+    },
+    {
+      "key": "dal_iso",
+      "display": "د",
+      "form_fa": "تنها",
+      "title_fa": "دال تنها (د / ذ)",
+      "group": "non_connect",
+      "connect_right": false,
+      "connect_left": false,
+      "mark_hint": "dot_above",
+      "examples": [
+        "دست",
+        "ذوق",
+        "باد"
+      ],
+      "id": 2,
+      "display_alt": "د"
+    },
+    {
+      "key": "dal_fin",
+      "display": "ـد",
+      "form_fa": "چسبان آخر",
+      "title_fa": "دال آخر (ـد / ـذ)",
+      "group": "non_connect",
+      "connect_right": true,
+      "connect_left": false,
+      "mark_hint": "dot_above",
+      "examples": [
+        "آمد",
+        "کاغذ",
+        "سبد"
+      ],
+      "id": 3,
+      "display_alt": "ـد"
+    },
+    {
+      "key": "reh_iso",
+      "display": "ر",
+      "form_fa": "تنها",
+      "title_fa": "ر تنها (ر / ز / ژ)",
+      "group": "non_connect",
+      "connect_right": false,
+      "connect_left": false,
+      "mark_hint": "dot_above",
+      "examples": [
+        "روز",
+        "زیبا",
+        "ژاله"
+      ],
+      "id": 4,
+      "display_alt": "ر"
+    },
+    {
+      "key": "reh_fin",
+      "display": "ـر",
+      "form_fa": "چسبان آخر",
+      "title_fa": "ر آخر (ـر / ـز / ـژ)",
+      "group": "non_connect",
+      "connect_right": true,
+      "connect_left": false,
+      "mark_hint": "dot_above",
+      "examples": [
+        "پدر",
+        "سبز",
+        "پژمرده"
+      ],
+      "id": 5,
+      "display_alt": "ـر"
+    },
+    {
+      "key": "vav_iso",
+      "display": "و",
+      "form_fa": "تنها",
+      "title_fa": "واو تنها",
+      "group": "non_connect",
+      "connect_right": false,
+      "connect_left": false,
+      "mark_hint": "none",
+      "examples": [
+        "وطن",
+        "ورزش",
+        "آرزو"
+      ],
+      "id": 6,
+      "display_alt": "و"
+    },
+    {
+      "key": "vav_fin",
+      "display": "ـو",
+      "form_fa": "چسبان آخر",
+      "title_fa": "واو آخر متصل",
+      "group": "non_connect",
+      "connect_right": true,
+      "connect_left": false,
+      "mark_hint": "none",
+      "examples": [
+        "بوی",
+        "تو",
+        "کوه"
+      ],
+      "id": 7,
+      "display_alt": "ـو"
+    },
+    {
+      "key": "beh_iso",
+      "display": "ٮ",
+      "display_alt": "ب",
+      "form_fa": "تنها (بی‌نقطه)",
+      "title_fa": "بدنه ب تنها (ب / پ / ت / ث)",
+      "group": "connect_iso",
+      "connect_right": false,
+      "connect_left": false,
+      "mark_hint": "dot_both",
+      "examples": [
+        "آب",
+        "توپ",
+        "دست"
+      ],
+      "id": 8
+    },
+    {
+      "key": "beh_init",
+      "display": "ٮـ",
+      "display_alt": "بـ",
+      "form_fa": "اول (بی‌نقطه)",
+      "title_fa": "دندانه اول (ب پ ت ث ن ی)",
+      "group": "connect_init",
+      "connect_right": false,
+      "connect_left": true,
+      "mark_hint": "dot_both",
+      "examples": [
+        "باران",
+        "پدر",
+        "نان",
+        "یک"
+      ],
+      "id": 9
+    },
+    {
+      "key": "beh_med",
+      "display": "ـٮـ",
+      "display_alt": "ـبـ",
+      "form_fa": "وسط (بی‌نقطه)",
+      "title_fa": "دندانه وسط (ب پ ت ث ن ی)",
+      "group": "connect_med",
+      "connect_right": true,
+      "connect_left": true,
+      "mark_hint": "dot_both",
+      "examples": [
+        "سبد",
+        "سپید",
+        "کتاب",
+        "بینا"
+      ],
+      "id": 10
+    },
+    {
+      "key": "beh_fin",
+      "display": "ـٮ",
+      "display_alt": "ـب",
+      "form_fa": "آخر (بی‌نقطه)",
+      "title_fa": "بدنه ب آخر (ـب / ـپ / ـت / ـث)",
+      "group": "connect_fin",
+      "connect_right": true,
+      "connect_left": false,
+      "mark_hint": "dot_both",
+      "examples": [
+        "شب",
+        "چپ",
+        "سخت",
+        "بحث"
+      ],
+      "id": 11
+    },
+    {
+      "key": "hah_iso",
+      "display": "ح",
+      "form_fa": "تنها (بی‌نقطه)",
+      "title_fa": "بدنه ح تنها (ح / ج / چ / خ)",
+      "group": "connect_iso",
+      "connect_right": false,
+      "connect_left": false,
+      "mark_hint": "dot_both",
+      "examples": [
+        "روح",
+        "تاج",
+        "کاخ"
+      ],
+      "id": 12,
+      "display_alt": "ح"
+    },
+    {
+      "key": "hah_init",
+      "display": "حـ",
+      "form_fa": "اول (بی‌نقطه)",
+      "title_fa": "بدنه ح اول (حـ / جـ / چـ / خـ)",
+      "group": "connect_init",
+      "connect_right": false,
+      "connect_left": true,
+      "mark_hint": "dot_both",
+      "examples": [
+        "حال",
+        "جان",
+        "چشم",
+        "خانه"
+      ],
+      "id": 13,
+      "display_alt": "حـ"
+    },
+    {
+      "key": "hah_med",
+      "display": "ـحـ",
+      "form_fa": "وسط (بی‌نقطه)",
+      "title_fa": "بدنه ح وسط (ـحـ / ـجـ / ـچـ / ـخـ)",
+      "group": "connect_med",
+      "connect_right": true,
+      "connect_left": true,
+      "mark_hint": "dot_both",
+      "examples": [
+        "محبت",
+        "عجیب",
+        "بچه",
+        "بخش"
+      ],
+      "id": 14,
+      "display_alt": "ـحـ"
+    },
+    {
+      "key": "hah_fin",
+      "display": "ـح",
+      "form_fa": "آخر (بی‌نقطه)",
+      "title_fa": "بدنه ح آخر (ـح / ـج / ـچ / ـخ)",
+      "group": "connect_fin",
+      "connect_right": true,
+      "connect_left": false,
+      "mark_hint": "dot_both",
+      "examples": [
+        "صبح",
+        "گنج",
+        "پیچ",
+        "نخ"
+      ],
+      "id": 15,
+      "display_alt": "ـح"
+    },
+    {
+      "key": "sin_iso",
+      "display": "س",
+      "form_fa": "تنها (بی‌نقطه)",
+      "title_fa": "بدنه س تنها (س / ش)",
+      "group": "connect_iso",
+      "connect_right": false,
+      "connect_left": false,
+      "mark_hint": "dot_above",
+      "examples": [
+        "درس",
+        "آتش",
+        "پارس"
+      ],
+      "id": 16,
+      "display_alt": "س"
+    },
+    {
+      "key": "sin_init",
+      "display": "سـ",
+      "form_fa": "اول (بی‌نقطه)",
+      "title_fa": "بدنه س اول (سـ / شـ)",
+      "group": "connect_init",
+      "connect_right": false,
+      "connect_left": true,
+      "mark_hint": "dot_above",
+      "examples": [
+        "سلام",
+        "شب",
+        "ستاره"
+      ],
+      "id": 17,
+      "display_alt": "سـ"
+    },
+    {
+      "key": "sin_med",
+      "display": "ـسـ",
+      "form_fa": "وسط (بی‌نقطه)",
+      "title_fa": "بدنه س وسط (ـسـ / ـشـ)",
+      "group": "connect_med",
+      "connect_right": true,
+      "connect_left": true,
+      "mark_hint": "dot_above",
+      "examples": [
+        "هست",
+        "چشم",
+        "نسبت"
+      ],
+      "id": 18,
+      "display_alt": "ـسـ"
+    },
+    {
+      "key": "sin_fin",
+      "display": "ـس",
+      "form_fa": "آخر (بی‌نقطه)",
+      "title_fa": "بدنه س آخر (ـس / ـش)",
+      "group": "connect_fin",
+      "connect_right": true,
+      "connect_left": false,
+      "mark_hint": "dot_above",
+      "examples": [
+        "پس",
+        "بخش",
+        "نفس"
+      ],
+      "id": 19,
+      "display_alt": "ـس"
+    },
+    {
+      "key": "sad_iso",
+      "display": "ص",
+      "form_fa": "تنها (بی‌نقطه)",
+      "title_fa": "بدنه ص تنها (ص / ض)",
+      "group": "connect_iso",
+      "connect_right": false,
+      "connect_left": false,
+      "mark_hint": "dot_above",
+      "examples": [
+        "خاص",
+        "حوض",
+        "عرض"
+      ],
+      "id": 20,
+      "display_alt": "ص"
+    },
+    {
+      "key": "sad_init",
+      "display": "صـ",
+      "form_fa": "اول (بی‌نقطه)",
+      "title_fa": "بدنه ص اول (صـ / ضـ)",
+      "group": "connect_init",
+      "connect_right": false,
+      "connect_left": true,
+      "mark_hint": "dot_above",
+      "examples": [
+        "صبح",
+        "صدا",
+        "ضرب"
+      ],
+      "id": 21,
+      "display_alt": "صـ"
+    },
+    {
+      "key": "sad_med",
+      "display": "ـصـ",
+      "form_fa": "وسط (بی‌نقطه)",
+      "title_fa": "بدنه ص وسط (ـصـ / ـضـ)",
+      "group": "connect_med",
+      "connect_right": true,
+      "connect_left": true,
+      "mark_hint": "dot_above",
+      "examples": [
+        "فصل",
+        "قصر",
+        "عضو"
+      ],
+      "id": 22,
+      "display_alt": "ـصـ"
+    },
+    {
+      "key": "sad_fin",
+      "display": "ـص",
+      "form_fa": "آخر (بی‌نقطه)",
+      "title_fa": "بدنه ص آخر (ـص / ـض)",
+      "group": "connect_fin",
+      "connect_right": true,
+      "connect_left": false,
+      "mark_hint": "dot_above",
+      "examples": [
+        "شخص",
+        "مریض",
+        "نبض"
+      ],
+      "id": 23,
+      "display_alt": "ـص"
+    },
+    {
+      "key": "tah_iso",
+      "display": "ط",
+      "form_fa": "تنها (بی‌نقطه)",
+      "title_fa": "بدنه ط تنها (ط / ظ)",
+      "group": "connect_iso",
+      "connect_right": false,
+      "connect_left": false,
+      "mark_hint": "dot_above",
+      "examples": [
+        "حیاط",
+        "شرایط",
+        "حفاظ"
+      ],
+      "id": 24,
+      "display_alt": "ط"
+    },
+    {
+      "key": "tah_init",
+      "display": "طـ",
+      "form_fa": "اول (بی‌نقطه)",
+      "title_fa": "بدنه ط اول (طـ / ظـ)",
+      "group": "connect_init",
+      "connect_right": false,
+      "connect_left": true,
+      "mark_hint": "dot_above",
+      "examples": [
+        "طلا",
+        "طرح",
+        "ظهر"
+      ],
+      "id": 25,
+      "display_alt": "طـ"
+    },
+    {
+      "key": "tah_med",
+      "display": "ـطـ",
+      "form_fa": "وسط (بی‌نقطه)",
+      "title_fa": "بدنه ط وسط (ـطـ / ـظـ)",
+      "group": "connect_med",
+      "connect_right": true,
+      "connect_left": true,
+      "mark_hint": "dot_above",
+      "examples": [
+        "قطار",
+        "نظر",
+        "خطر"
+      ],
+      "id": 26,
+      "display_alt": "ـطـ"
+    },
+    {
+      "key": "tah_fin",
+      "display": "ـط",
+      "form_fa": "آخر (بی‌نقطه)",
+      "title_fa": "بدنه ط آخر (ـط / ـظ)",
+      "group": "connect_fin",
+      "connect_right": true,
+      "connect_left": false,
+      "mark_hint": "dot_above",
+      "examples": [
+        "خط",
+        "فقط",
+        "حفظ"
+      ],
+      "id": 27,
+      "display_alt": "ـط"
+    },
+    {
+      "key": "ain_iso",
+      "display": "ع",
+      "form_fa": "تنها (بی‌نقطه)",
+      "title_fa": "بدنه ع تنها (ع / غ)",
+      "group": "connect_iso",
+      "connect_right": false,
+      "connect_left": false,
+      "mark_hint": "dot_above",
+      "examples": [
+        "شروع",
+        "باغ",
+        "داغ"
+      ],
+      "id": 28,
+      "display_alt": "ع"
+    },
+    {
+      "key": "ain_init",
+      "display": "عـ",
+      "form_fa": "اول (بی‌نقطه)",
+      "title_fa": "بدنه ع اول (عـ / غـ)",
+      "group": "connect_init",
+      "connect_right": false,
+      "connect_left": true,
+      "mark_hint": "dot_above",
+      "examples": [
+        "عشق",
+        "علم",
+        "غم"
+      ],
+      "id": 29,
+      "display_alt": "عـ"
+    },
+    {
+      "key": "ain_med",
+      "display": "ـعـ",
+      "form_fa": "وسط (بی‌نقطه)",
+      "title_fa": "بدنه ع وسط (ـعـ / ـغـ)",
+      "group": "connect_med",
+      "connect_right": true,
+      "connect_left": true,
+      "mark_hint": "dot_above",
+      "examples": [
+        "معلم",
+        "مغز",
+        "شعر"
+      ],
+      "id": 30,
+      "display_alt": "ـعـ"
+    },
+    {
+      "key": "ain_fin",
+      "display": "ـع",
+      "form_fa": "آخر (بی‌نقطه)",
+      "title_fa": "بدنه ع آخر (ـع / ـغ)",
+      "group": "connect_fin",
+      "connect_right": true,
+      "connect_left": false,
+      "mark_hint": "dot_above",
+      "examples": [
+        "جمع",
+        "تیغ",
+        "شمع"
+      ],
+      "id": 31,
+      "display_alt": "ـع"
+    },
+    {
+      "key": "feh_init",
+      "display": "ڡـ",
+      "display_alt": "فـ",
+      "form_fa": "اول (بی‌نقطه)",
+      "title_fa": "بدنه ف/ق اول (فـ / قـ)",
+      "group": "connect_init",
+      "connect_right": false,
+      "connect_left": true,
+      "mark_hint": "dot_above",
+      "examples": [
+        "فردا",
+        "فکر",
+        "قلم"
+      ],
+      "id": 32
+    },
+    {
+      "key": "feh_med",
+      "display": "ـڡـ",
+      "display_alt": "ـفـ",
+      "form_fa": "وسط (بی‌نقطه)",
+      "title_fa": "بدنه ف/ق وسط (ـفـ / ـقـ)",
+      "group": "connect_med",
+      "connect_right": true,
+      "connect_left": true,
+      "mark_hint": "dot_above",
+      "examples": [
+        "سفر",
+        "نفس",
+        "فقط"
+      ],
+      "id": 33
+    },
+    {
+      "key": "feh_iso",
+      "display": "ڡ",
+      "display_alt": "ف",
+      "form_fa": "تنها (بی‌نقطه)",
+      "title_fa": "بدنه ف تنها (کشیده)",
+      "group": "connect_iso",
+      "connect_right": false,
+      "connect_left": false,
+      "mark_hint": "dot_above",
+      "examples": [
+        "برف",
+        "حرف",
+        "ظرف"
+      ],
+      "id": 34
+    },
+    {
+      "key": "feh_fin",
+      "display": "ـڡ",
+      "display_alt": "ـف",
+      "form_fa": "آخر (بی‌نقطه)",
+      "title_fa": "بدنه ف آخر (کشیده)",
+      "group": "connect_fin",
+      "connect_right": true,
+      "connect_left": false,
+      "mark_hint": "dot_above",
+      "examples": [
+        "کف",
+        "صف",
+        "هدف"
+      ],
+      "id": 35
+    },
+    {
+      "key": "qaf_iso",
+      "display": "ٯ",
+      "display_alt": "ق",
+      "form_fa": "تنها (بی‌نقطه)",
+      "title_fa": "بدنه ق تنها (کاسه‌ای)",
+      "group": "connect_iso",
+      "connect_right": false,
+      "connect_left": false,
+      "mark_hint": "dot_above",
+      "examples": [
+        "برق",
+        "ذوق",
+        "شرق"
+      ],
+      "id": 36
+    },
+    {
+      "key": "qaf_fin",
+      "display": "ـٯ",
+      "display_alt": "ـق",
+      "form_fa": "آخر (بی‌نقطه)",
+      "title_fa": "بدنه ق آخر (کاسه‌ای)",
+      "group": "connect_fin",
+      "connect_right": true,
+      "connect_left": false,
+      "mark_hint": "dot_above",
+      "examples": [
+        "عشق",
+        "حق",
+        "رفیق"
+      ],
+      "id": 37
+    },
+    {
+      "key": "kaf_iso",
+      "display": "ک",
+      "form_fa": "تنها (بدون سرکش)",
+      "title_fa": "بدنه ک/گ تنها",
+      "group": "connect_iso",
+      "connect_right": false,
+      "connect_left": false,
+      "mark_hint": "sarkesh",
+      "examples": [
+        "پاک",
+        "برگ",
+        "تک"
+      ],
+      "id": 38,
+      "display_alt": "ک"
+    },
+    {
+      "key": "kaf_init",
+      "display": "کـ",
+      "form_fa": "اول (بدون سرکش)",
+      "title_fa": "بدنه ک/گ اول",
+      "group": "connect_init",
+      "connect_right": false,
+      "connect_left": true,
+      "mark_hint": "sarkesh",
+      "examples": [
+        "کتاب",
+        "گل",
+        "کار"
+      ],
+      "id": 39,
+      "display_alt": "کـ"
+    },
+    {
+      "key": "kaf_med",
+      "display": "ـکـ",
+      "form_fa": "وسط (بدون سرکش)",
+      "title_fa": "بدنه ک/گ وسط",
+      "group": "connect_med",
+      "connect_right": true,
+      "connect_left": true,
+      "mark_hint": "sarkesh",
+      "examples": [
+        "فکر",
+        "بگو",
+        "شکر"
+      ],
+      "id": 40,
+      "display_alt": "ـکـ"
+    },
+    {
+      "key": "kaf_fin",
+      "display": "ـک",
+      "form_fa": "آخر (بدون سرکش)",
+      "title_fa": "بدنه ک/گ آخر",
+      "group": "connect_fin",
+      "connect_right": true,
+      "connect_left": false,
+      "mark_hint": "sarkesh",
+      "examples": [
+        "یک",
+        "سنگ",
+        "رنگ"
+      ],
+      "id": 41,
+      "display_alt": "ـک"
+    },
+    {
+      "key": "lam_iso",
+      "display": "ل",
+      "form_fa": "تنها",
+      "title_fa": "لام تنها",
+      "group": "connect_iso",
+      "connect_right": false,
+      "connect_left": false,
+      "mark_hint": "none",
+      "examples": [
+        "دل",
+        "سال",
+        "حال"
+      ],
+      "id": 42,
+      "display_alt": "ل"
+    },
+    {
+      "key": "lam_init",
+      "display": "لـ",
+      "form_fa": "اول",
+      "title_fa": "لام اول",
+      "group": "connect_init",
+      "connect_right": false,
+      "connect_left": true,
+      "mark_hint": "none",
+      "examples": [
+        "لب",
+        "لطف",
+        "لیوان"
+      ],
+      "id": 43,
+      "display_alt": "لـ"
+    },
+    {
+      "key": "lam_med",
+      "display": "ـلـ",
+      "form_fa": "وسط",
+      "title_fa": "لام وسط",
+      "group": "connect_med",
+      "connect_right": true,
+      "connect_left": true,
+      "mark_hint": "none",
+      "examples": [
+        "قلم",
+        "علم",
+        "بلند"
+      ],
+      "id": 44,
+      "display_alt": "ـلـ"
+    },
+    {
+      "key": "lam_fin",
+      "display": "ـل",
+      "form_fa": "آخر",
+      "title_fa": "لام آخر",
+      "group": "connect_fin",
+      "connect_right": true,
+      "connect_left": false,
+      "mark_hint": "none",
+      "examples": [
+        "گل",
+        "فصل",
+        "عسل"
+      ],
+      "id": 45,
+      "display_alt": "ـل"
+    },
+    {
+      "key": "la_iso",
+      "display": "لا",
+      "form_fa": "اتصال تنها",
+      "title_fa": "اتصال لا تنها",
+      "group": "non_connect",
+      "connect_right": false,
+      "connect_left": false,
+      "mark_hint": "none",
+      "examples": [
+        "لاله",
+        "لازم",
+        "بالا"
+      ],
+      "id": 46,
+      "display_alt": "لا"
+    },
+    {
+      "key": "la_fin",
+      "display": "ـلا",
+      "form_fa": "اتصال آخر",
+      "title_fa": "اتصال ـلا چسبان",
+      "group": "non_connect",
+      "connect_right": true,
+      "connect_left": false,
+      "mark_hint": "none",
+      "examples": [
+        "سلام",
+        "طلا",
+        "کلاس"
+      ],
+      "id": 47,
+      "display_alt": "ـلا"
+    },
+    {
+      "key": "mim_iso",
+      "display": "م",
+      "form_fa": "تنها",
+      "title_fa": "میم تنها",
+      "group": "connect_iso",
+      "connect_right": false,
+      "connect_left": false,
+      "mark_hint": "none",
+      "examples": [
+        "سلام",
+        "نام",
+        "گرم"
+      ],
+      "id": 48,
+      "display_alt": "م"
+    },
+    {
+      "key": "mim_init",
+      "display": "مـ",
+      "form_fa": "اول",
+      "title_fa": "میم اول",
+      "group": "connect_init",
+      "connect_right": false,
+      "connect_left": true,
+      "mark_hint": "none",
+      "examples": [
+        "مادر",
+        "ماه",
+        "من"
+      ],
+      "id": 49,
+      "display_alt": "مـ"
+    },
+    {
+      "key": "mim_med",
+      "display": "ـمـ",
+      "form_fa": "وسط",
+      "title_fa": "میم وسط",
+      "group": "connect_med",
+      "connect_right": true,
+      "connect_left": true,
+      "mark_hint": "none",
+      "examples": [
+        "همه",
+        "شمع",
+        "سمت"
+      ],
+      "id": 50,
+      "display_alt": "ـمـ"
+    },
+    {
+      "key": "mim_fin",
+      "display": "ـم",
+      "form_fa": "آخر",
+      "title_fa": "میم آخر",
+      "group": "connect_fin",
+      "connect_right": true,
+      "connect_left": false,
+      "mark_hint": "none",
+      "examples": [
+        "قلم",
+        "علم",
+        "چشم"
+      ],
+      "id": 51,
+      "display_alt": "ـم"
+    },
+    {
+      "key": "nun_iso",
+      "display": "ں",
+      "display_alt": "ن",
+      "form_fa": "تنها (بی‌نقطه)",
+      "title_fa": "کاسه نون تنها",
+      "group": "connect_iso",
+      "connect_right": false,
+      "connect_left": false,
+      "mark_hint": "dot_above",
+      "examples": [
+        "باران",
+        "جان",
+        "نان"
+      ],
+      "id": 52
+    },
+    {
+      "key": "nun_fin",
+      "display": "ـں",
+      "display_alt": "ـن",
+      "form_fa": "آخر (بی‌نقطه)",
+      "title_fa": "کاسه نون آخر",
+      "group": "connect_fin",
+      "connect_right": true,
+      "connect_left": false,
+      "mark_hint": "dot_above",
+      "examples": [
+        "من",
+        "سخن",
+        "چمن"
+      ],
+      "id": 53
+    },
+    {
+      "key": "heh_iso",
+      "display": "ه",
+      "form_fa": "تنها",
+      "title_fa": "ه گرد تنها",
+      "group": "connect_iso",
+      "connect_right": false,
+      "connect_left": false,
+      "mark_hint": "none",
+      "examples": [
+        "ماه",
+        "کوه",
+        "راه"
+      ],
+      "id": 54,
+      "display_alt": "ه"
+    },
+    {
+      "key": "heh_init",
+      "display": "هـ",
+      "form_fa": "اول",
+      "title_fa": "ه دوچشم اول",
+      "group": "connect_init",
+      "connect_right": false,
+      "connect_left": true,
+      "mark_hint": "none",
+      "examples": [
+        "هست",
+        "همه",
+        "هوا"
+      ],
+      "id": 55,
+      "display_alt": "هـ"
+    },
+    {
+      "key": "heh_med",
+      "display": "ـهـ",
+      "form_fa": "وسط",
+      "title_fa": "ه وسط (ـهـ)",
+      "group": "connect_med",
+      "connect_right": true,
+      "connect_left": true,
+      "mark_hint": "none",
+      "examples": [
+        "شهر",
+        "بهار",
+        "مهر"
+      ],
+      "id": 56,
+      "display_alt": "ـهـ"
+    },
+    {
+      "key": "heh_fin",
+      "display": "ـه",
+      "form_fa": "آخر",
+      "title_fa": "ه آخر چسبان",
+      "group": "connect_fin",
+      "connect_right": true,
+      "connect_left": false,
+      "mark_hint": "none",
+      "examples": [
+        "خانه",
+        "ستاره",
+        "نامه‌"
+      ],
+      "id": 57,
+      "display_alt": "ـه"
+    },
+    {
+      "key": "yeh_iso",
+      "display": "ی",
+      "form_fa": "تنها",
+      "title_fa": "ی تنها",
+      "group": "connect_iso",
+      "connect_right": false,
+      "connect_left": false,
+      "mark_hint": "none",
+      "examples": [
+        "آبی",
+        "بوی",
+        "شادی"
+      ],
+      "id": 58,
+      "display_alt": "ی"
+    },
+    {
+      "key": "yeh_fin",
+      "display": "ـی",
+      "form_fa": "آخر",
+      "title_fa": "ی آخر چسبان",
+      "group": "connect_fin",
+      "connect_right": true,
+      "connect_left": false,
+      "mark_hint": "none",
+      "examples": [
+        "کشتی",
+        "هستی",
+        "ایرانی"
+      ],
+      "id": 59,
+      "display_alt": "ـی"
+    },
+    {
+      "key": "d_0",
+      "display": "۰",
+      "form_fa": "رقم",
+      "title_fa": "رقم صفر",
+      "group": "digits",
+      "connect_right": false,
+      "connect_left": false,
+      "mark_hint": "none",
+      "examples": [
+        "۱۴۰۵",
+        "۲۰",
+        "۱۰۰"
+      ],
+      "id": 60,
+      "display_alt": "۰"
+    },
+    {
+      "key": "d_1",
+      "display": "۱",
+      "form_fa": "رقم",
+      "title_fa": "رقم یک",
+      "group": "digits",
+      "connect_right": false,
+      "connect_left": false,
+      "mark_hint": "none",
+      "examples": [
+        "۱۴۰۵",
+        "۱۲",
+        "۱۰"
+      ],
+      "id": 61,
+      "display_alt": "۱"
+    },
+    {
+      "key": "d_2",
+      "display": "۲",
+      "form_fa": "رقم",
+      "title_fa": "رقم دو",
+      "group": "digits",
+      "connect_right": false,
+      "connect_left": false,
+      "mark_hint": "none",
+      "examples": [
+        "۲۴",
+        "۲۰۲۷",
+        "۱۲"
+      ],
+      "id": 62,
+      "display_alt": "۲"
+    },
+    {
+      "key": "d_3",
+      "display": "۳",
+      "form_fa": "رقم",
+      "title_fa": "رقم سه",
+      "group": "digits",
+      "connect_right": false,
+      "connect_left": false,
+      "mark_hint": "none",
+      "examples": [
+        "۳۶۵",
+        "۳۰",
+        "۱۳"
+      ],
+      "id": 63,
+      "display_alt": "۳"
+    },
+    {
+      "key": "d_4",
+      "display": "۴",
+      "form_fa": "رقم",
+      "title_fa": "رقم چهار",
+      "group": "digits",
+      "connect_right": false,
+      "connect_left": false,
+      "mark_hint": "none",
+      "examples": [
+        "۱۴۰۵",
+        "۴۰",
+        "۴۵"
+      ],
+      "id": 64,
+      "display_alt": "۴"
+    },
+    {
+      "key": "d_5",
+      "display": "۵",
+      "form_fa": "رقم",
+      "title_fa": "رقم پنج",
+      "group": "digits",
+      "connect_right": false,
+      "connect_left": false,
+      "mark_hint": "none",
+      "examples": [
+        "۱۴۰۵",
+        "۵۰",
+        "۲۵"
+      ],
+      "id": 65,
+      "display_alt": "۵"
+    },
+    {
+      "key": "d_6",
+      "display": "۶",
+      "form_fa": "رقم",
+      "title_fa": "رقم شش",
+      "group": "digits",
+      "connect_right": false,
+      "connect_left": false,
+      "mark_hint": "none",
+      "examples": [
+        "۶۰",
+        "۳۶۵",
+        "۱۶"
+      ],
+      "id": 66,
+      "display_alt": "۶"
+    },
+    {
+      "key": "d_7",
+      "display": "۷",
+      "form_fa": "رقم",
+      "title_fa": "رقم هفت",
+      "group": "digits",
+      "connect_right": false,
+      "connect_left": false,
+      "mark_hint": "none",
+      "examples": [
+        "۷۰",
+        "۱۷",
+        "۲۷"
+      ],
+      "id": 67,
+      "display_alt": "۷"
+    },
+    {
+      "key": "d_8",
+      "display": "۸",
+      "form_fa": "رقم",
+      "title_fa": "رقم هشت",
+      "group": "digits",
+      "connect_right": false,
+      "connect_left": false,
+      "mark_hint": "none",
+      "examples": [
+        "۸۰",
+        "۱۸",
+        "۸۵"
+      ],
+      "id": 68,
+      "display_alt": "۸"
+    },
+    {
+      "key": "d_9",
+      "display": "۹",
+      "form_fa": "رقم",
+      "title_fa": "رقم نه",
+      "group": "digits",
+      "connect_right": false,
+      "connect_left": false,
+      "mark_hint": "none",
+      "examples": [
+        "۹۰",
+        "۹۹",
+        "۱۹"
+      ],
+      "id": 69,
+      "display_alt": "۹"
+    },
+    {
+      "key": "mark_sarkesh1",
+      "display": "ک",
+      "form_fa": "سرکش",
+      "title_fa": "فقط سرکش «ک» (به سبک خودت)",
+      "group": "marks",
+      "connect_right": false,
+      "connect_left": false,
+      "mark_hint": "none",
+      "examples": [
+        "کتاب",
+        "کار",
+        "یک"
+      ],
+      "id": 70,
+      "display_alt": "ک"
+    },
+    {
+      "key": "mark_sarkesh2",
+      "display": "گ",
+      "form_fa": "دو سرکش",
+      "title_fa": "فقط دو سرکش «گ» (به سبک خودت)",
+      "group": "marks",
+      "connect_right": false,
+      "connect_left": false,
+      "mark_hint": "none",
+      "examples": [
+        "گل",
+        "نگار",
+        "بگو"
+      ],
+      "id": 71,
+      "display_alt": "گ"
+    },
+    {
+      "key": "mark_madd",
+      "display": "آ",
+      "form_fa": "کلاه آ",
+      "title_fa": "فقط کلاه «آ» (به سبک خودت)",
+      "group": "marks",
+      "connect_right": false,
+      "connect_left": false,
+      "mark_hint": "none",
+      "examples": [
+        "آب",
+        "آزادی",
+        "آسمان"
+      ],
+      "id": 72,
+      "display_alt": "آ"
+    },
+    {
+      "key": "mark_2dot",
+      "display": "ت",
+      "form_fa": "دو نقطه",
+      "title_fa": "دو نقطه (مثل ت / ق / یـ — خطی یا نقطه‌ای)",
+      "group": "marks",
+      "connect_right": false,
+      "connect_left": false,
+      "mark_hint": "none",
+      "examples": [
+        "تو",
+        "قلم",
+        "بیست"
+      ],
+      "id": 73,
+      "display_alt": "ت"
+    },
+    {
+      "key": "mark_3dot",
+      "display": "ش",
+      "form_fa": "سه نقطه",
+      "title_fa": "سه نقطه (مثل ش / پ / چ — هشتی یا مثلثی)",
+      "group": "marks",
+      "connect_right": false,
+      "connect_left": false,
+      "mark_hint": "none",
+      "examples": [
+        "شب",
+        "پدر",
+        "چشم"
+      ],
+      "id": 74,
+      "display_alt": "ش"
+    }
+  ],
+  "groups": {
+    "all": "همه رسم‌ها",
+    "non_connect": "ناچسبان و لا",
+    "connect_iso": "شکل تنها",
+    "connect_init": "شکل اول",
+    "connect_med": "شکل وسط",
+    "connect_fin": "شکل آخر",
+    "digits": "ارقام فارسی",
+    "marks": "سرکش و علامت‌ها"
+  },
+  "total_classes": 75
+}
