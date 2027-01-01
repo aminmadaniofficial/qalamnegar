@@ -24,7 +24,7 @@ def main() -> None:
     if not key:
         raise SystemExit(f"Missing admin key in {KEY_FILE} or QALAM_ADMIN_KEY env var.")
 
-    req = urllib.request.Request(API_URL, headers={"Authorization": f"Bearer {key}"})
+    req = urllib.request.Request(API_URL, headers={"Authorization": f"Bearer {key}", "User-Agent": "QalamNegar-CLI/1.0"})
     with urllib.request.urlopen(req, timeout=30) as resp:
         raw = resp.read().decode("utf-8")
 
