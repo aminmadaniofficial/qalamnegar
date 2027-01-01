@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <title>قلم‌نگار — پنل مدیریت و آمار زنده</title>
+  <link rel="icon" type="image/png" href="./assets/icon3d-nib.png" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("qalam_theme");
+        var theme = saved === "dark" || saved === "light"
+          ? saved
+          : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="./admin.css?v=1" />
+</head>
+<body>
+  <!-- ===================================================================== -->
+  <!-- ADMIN KEY GATE (Protected — Key Never Hardcoded in Client)            -->
+  <!-- ===================================================================== -->
+  <section class="auth-shell" id="auth-shell" aria-label="ورود به پنل مدیریت">
+    <header class="auth-topbar">
+      <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="تغییر تم روز و شب" title="تغییر تم روز و شب">
+        <span class="theme-icon theme-icon-sun" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 256 256" fill="currentColor"><path d="M120 40V16a8 8 0 0 1 16 0v24a8 8 0 0 1-16 0m72 88a64 64 0 1 1-64-64a64.07 64.07 0 0 1 64 64m-16 0a48 48 0 1 0-48 48a48.05 48.05 0 0 0 48-48M58.34 69.66a8 8 0 0 0 11.32-11.32l-16-16a8 8 0 0 0-11.32 11.32Zm0 116.68l-16 16a8 8 0 0 0 11.32 11.32l16-16a8 8 0 0 0-11.32-11.32M192 72a8 8 0 0 0 5.66-2.34l16-16a8 8 0 0 0-11.32-11.32l-16 16A8 8 0 0 0 192 72m5.66 114.34a8 8 0 0 0-11.32 11.32l16 16a8 8 0 0 0 11.32-11.32ZM48 128a8 8 0 0 0-8-8H16a8 8 0 0 0 0 16h24a8 8 0 0 0 8-8m80 80a8 8 0 0 0-8 8v24a8 8 0 0 0 16 0v-24a8 8 0 0 0-8-8m112-88h-24a8 8 0 0 0 0 16h24a8 8 0 0 0 0-16"/></svg>
+        </span>
+        <span class="theme-icon theme-icon-moon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor"><path d="M233.54 142.23a8 8 0 0 0-8-2A88.08 88.08 0 0 1 116.18 30.78a8 8 0 0 0-10.51-9.67A104.84 104.84 0 0 0 52.74 56A104 104 0 0 0 225.86 150.23a8 8 0 0 0 7.68-8ZM128 216a88.1 88.1 0 0 1-88-88a87.2 87.2 0 0 1 25.73-62.13a89.3 89.3 0 0 1 30.69-20.38A104.06 104.06 0 0 0 210.51 159.58A88.11 88.11 0 0 1 128 216"/></svg>
+        </span>
+      </button>
+      <a class="plain-link" href="./">بازگشت به سایت</a>
+    </header>
+
+    <div class="auth-stage">
+      <div class="hero-3d velvet-1" aria-hidden="true">
+        <img src="./assets/icon3d-nib.png" alt="" width="132" height="132" />
+      </div>
+      <h1 class="auth-title velvet-2">پنل مدیریت قلم‌نگار</h1>
+      <p class="auth-lead velvet-3">کلید مدیریت سرور کلادفلر را وارد کن تا آمار زنده، نمودارها و دستخط‌های ثبت‌شده را ببینی.</p>
+
+      <form class="auth-form velvet-4" id="auth-form">
+        <label for="admin-key-input" class="sr-only">کلید مدیریت</label>
+        <input
+          id="admin-key-input"
+          class="apple-input mono"
+          type="password"
+          autocomplete="current-password"
+          placeholder="ADMIN_KEY"
+          required
+        />
+        <label class="remember-row">
+          <input type="checkbox" id="chk-remember-key" checked />
+          <span>کلید را روی همین مرورگر به خاطر بسپار</span>
+        </label>
+        <p class="auth-error" id="auth-error" hidden></p>
+        <button type="submit" class="btn-primary" id="btn-auth-submit">ورود به داشبورد</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- ADMIN DASHBOARD SHELL                                                 -->
+  <!-- ===================================================================== -->
+  <section class="dash-shell" id="dash-shell" hidden>
+    <header class="dash-header glass-bar">
+      <div class="dash-brand">
+        <img src="./assets/icon3d-nib.png" alt="" class="dash-brand-icon" width="28" height="28" />
+        <div>
+          <h1 class="dash-title">مدیریت قلم‌نگار</h1>
+          <span class="dash-sub" id="last-updated">در حال دریافت آمار زنده...</span>
+        </div>
+      </div>
+
+      <div class="dash-actions">
+        <label class="auto-pill" title="بروزرسانی خودکار هر ۳۰ ثانیه">
+          <input type="checkbox" id="chk-auto-refresh" checked />
+          <span class="live-dot" aria-hidden="true"></span>
+          <span class="hide-sm">زنده</span>
+        </label>
+        <button type="button" class="pill-btn" id="btn-refresh">
+          <svg width="15" height="15" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M240 56v48a8 8 0 0 1-8 8h-48a8 8 0 0 1 0-16h27.31l-18.88-18.88A80 80 0 1 0 198 185.14a8 8 0 0 1 11.11 11.52A96 96 0 1 1 204 65.58L224 85.59V56a8 8 0 0 1 16 0"/></svg>
+          <span class="hide-xs">بروزرسانی</span>
+        </button>
+        <button type="button" class="btn-primary btn-sm" id="btn-export-jsonl">
+          <span>دانلود JSONL</span>
+        </button>
+        <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="تغییر تم روز و شب" title="تغییر تم روز و شب">
+          <span class="theme-icon theme-icon-sun" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 256 256" fill="currentColor"><path d="M120 40V16a8 8 0 0 1 16 0v24a8 8 0 0 1-16 0m72 88a64 64 0 1 1-64-64a64.07 64.07 0 0 1 64 64m-16 0a48 48 0 1 0-48 48a48.05 48.05 0 0 0 48-48M58.34 69.66a8 8 0 0 0 11.32-11.32l-16-16a8 8 0 0 0-11.32 11.32Zm0 116.68l-16 16a8 8 0 0 0 11.32 11.32l16-16a8 8 0 0 0-11.32-11.32M192 72a8 8 0 0 0 5.66-2.34l16-16a8 8 0 0 0-11.32-11.32l-16 16A8 8 0 0 0 192 72m5.66 114.34a8 8 0 0 0-11.32 11.32l16 16a8 8 0 0 0 11.32-11.32ZM48 128a8 8 0 0 0-8-8H16a8 8 0 0 0 0 16h24a8 8 0 0 0 8-8m80 80a8 8 0 0 0-8 8v24a8 8 0 0 0 16 0v-24a8 8 0 0 0-8-8m112-88h-24a8 8 0 0 0 0 16h24a8 8 0 0 0 0-16"/></svg>
+          </span>
+          <span class="theme-icon theme-icon-moon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor"><path d="M233.54 142.23a8 8 0 0 0-8-2A88.08 88.08 0 0 1 116.18 30.78a8 8 0 0 0-10.51-9.67A104.84 104.84 0 0 0 52.74 56A104 104 0 0 0 225.86 150.23a8 8 0 0 0 7.68-8ZM128 216a88.1 88.1 0 0 1-88-88a87.2 87.2 0 0 1 25.73-62.13a89.3 89.3 0 0 1 30.69-20.38A104.06 104.06 0 0 0 210.51 159.58A88.11 88.11 0 0 1 128 216"/></svg>
+          </span>
+        </button>
+        <button type="button" class="pill-btn" id="btn-logout" title="خروج از پنل">خروج</button>
+      </div>
+    </header>
+
+    <main class="dash-main">
+      <!-- 1. Pure Typographic KPI Strip (No icon-in-box fluff) -->
+      <section class="kpi-strip" aria-label="آمار کلی">
+        <div class="kpi-cell">
+          <span class="kpi-label">کل نمونه‌های ثبت‌شده</span>
+          <strong class="kpi-value" id="kpi-total-samples">۰</strong>
+          <span class="kpi-meta" id="kpi-avg-per-writer">میانگین ۰ نمونه به ازای هر نفر</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-label">نویسندگان یکتا</span>
+          <strong class="kpi-value" id="kpi-total-writers">۰</strong>
+          <span class="kpi-meta" id="kpi-completed-writers">۰ نفر دور کامل ۷۵ تایی</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-label">پوشش کل ۷۵ رسم</span>
+          <strong class="kpi-value" id="kpi-coverage">۰ / ۷۵</strong>
+          <span class="kpi-meta" id="kpi-min-class">کمترین رسم: ۰ نمونه</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-label">تفکیک دستگاه (لمس / ماوس / قلم)</span>
+          <div class="pointer-bar" id="pointer-bar" aria-hidden="true"></div>
+          <span class="kpi-meta" id="kpi-pointers">موبایل ۰٪ · ماوس ۰٪ · قلم ۰٪</span>
+        </div>
+      </section>
+
+      <!-- 2. Charts Row: Live Activity Timeline + 75-Class Coverage Heatmap -->
+      <section class="charts-grid">
+        <article class="panel-card">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">روند ثبت نمونه‌ها در زمان</h2>
+              <span class="panel-sub">تعداد رسم‌های ثبت‌شده در بازه‌های ۱۵ دقیقه‌ای</span>
+            </div>
+            <span class="panel-badge" id="timeline-peak">بیشینه: ۰</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chart-timeline" aria-label="نمودار روند ثبت نمونه‌ها"></canvas>
+          </div>
+        </article>
+
+        <article class="panel-card">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">توزیع و پوشش ۷۵ رسم فارسی</h2>
+              <span class="panel-sub">تعداد کل نمونه‌های جمع‌شده برای هر حرف، رقم و علامت</span>
+            </div>
+            <span class="panel-badge" id="coverage-badge">۰٪ پوشش</span>
+          </div>
+          <div class="coverage-grid" id="coverage-grid"></div>
+        </article>
+      </section>
+
+      <!-- 3. Split Workspace: Writers Directory + Live Writer Handwriting Inspector -->
+      <section class="workspace-grid">
+        <aside class="panel-card writers-panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">لیست نویسندگان</h2>
+              <span class="panel-sub" id="writers-count-sub">۰ نویسنده</span>
+            </div>
+            <select id="writers-sort" class="apple-select" aria-label="مرتب‌سازی نویسندگان">
+              <option value="recent">جدیدترین</option>
+              <option value="samples">بیشترین نمونه</option>
+              <option value="covered">بیشترین پوشش</option>
+            </select>
+          </div>
+          <input id="writers-search" class="apple-input search-input" type="search" placeholder="جستجوی نام یا شناسه نویسنده..." />
+          <div class="writers-list" id="writers-list"></div>
+        </aside>
+
+        <section class="panel-card inspector-panel" id="inspector-panel">
+          <div class="inspector-empty" id="inspector-empty">
+            <p class="empty-title">یک نویسنده را از لیست انتخاب کن</p>
+            <p class="empty-sub">تا تمام حروف ثبت‌شده‌اش را با پیش‌نمایش واقعی ببینی، جمله فارسی با خطش تست کنی، یا نمونه‌های اشتباه را حذف کنی.</p>
+          </div>
+
+          <div class="inspector-content" id="inspector-content" hidden>
+            <div class="inspector-head">
+              <div>
+                <h2 class="panel-title" id="insp-name">—</h2>
+                <div class="insp-meta">
+                  <span class="mono" id="insp-id"></span>
+                  <span>·</span>
+                  <span id="insp-counts"></span>
+                </div>
+              </div>
+              <button type="button" class="btn-danger-quiet" id="btn-purge-writer">حذف کل نویسنده</button>
+            </div>
+
+            <!-- Live Sentence Preview in THIS Writer's Handwriting -->
+            <div class="insp-stitch-box">
+              <div class="insp-stitch-bar">
+                <input id="insp-phrase-input" class="apple-input" type="text" value="سلام دنیا ۱۴۰۵" placeholder="تست جمله با دستخط این نویسنده..." />
+                <button type="button" class="btn-primary btn-sm" id="btn-insp-stitch">بنویس</button>
+              </div>
+              <div class="insp-stitch-paper">
+                <canvas id="insp-stitch-canvas" aria-label="پیش‌نمایش جمله با دستخط نویسنده"></canvas>
+              </div>
+            </div>
+
+            <!-- All Recorded Glyphs by This Writer -->
+            <div class="panel-head gallery-head">
+              <div>
+                <h3 class="gallery-title">همه رسم‌های ثبت‌شده</h3>
+                <span class="panel-sub" id="insp-gallery-sub">روی ضربدر هر نمونه بزنی می‌توانی حذفش کنی</span>
+              </div>
+              <div class="filter-pills" role="tablist">
+                <button type="button" class="filter-pill is-active" data-insp-filter="all">همه</button>
+                <button type="button" class="filter-pill" data-insp-filter="letters">حروف</button>
+                <button type="button" class="filter-pill" data-insp-filter="digits">ارقام</button>
+                <button type="button" class="filter-pill" data-insp-filter="marks">علامت‌ها</button>
+              </div>
+            </div>
+            <div class="glyph-gallery" id="insp-gallery"></div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </section>
+
+  <!-- Apple In-App Confirmation Modal -->
+  <div class="alert-backdrop" id="confirm-backdrop" hidden>
+    <div class="apple-alert" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-desc">
+      <h3 class="alert-title" id="confirm-title">آیا مطمئنی می‌خوای حذف کنی؟</h3>
+      <p class="alert-desc" id="confirm-desc"></p>
+      <div class="alert-actions">
+        <button type="button" class="btn-secondary" id="btn-confirm-no">نه</button>
+        <button type="button" class="btn-destructive" id="btn-confirm-yes">آره، حذف کن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast-host" aria-live="polite" aria-atomic="true">
+    <div class="toast-chip" id="toast-chip" hidden></div>
+  </div>
+
+  <script src="./shaper.js?v=10"></script>
+  <script src="./admin.js?v=1"></script>
+</body>
+</html>
