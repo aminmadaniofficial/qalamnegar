@@ -1097,11 +1097,12 @@
     if (cls.connect_left) cues.push('<span class="cue-pill"><span class="dot-ind dot-blue"></span>به چپ وصل</span>');
     $("prompt-sub").innerHTML = cues.join("");
 
-    // Show appropriate anchor buttons (above, below, or both!)
+    // Show appropriate anchor buttons (above, below, or both!) + wrapper pill
     const showAbove = cls.mark_hint === "dot_above" || cls.mark_hint === "dot_both" || cls.mark_hint === "sarkesh";
     const showBelow = cls.mark_hint === "dot_below" || cls.mark_hint === "dot_both";
     $("btn-anchor-above").hidden = !showAbove;
     $("btn-anchor-below").hidden = !showBelow;
+    if ($("dock-anchors")) $("dock-anchors").hidden = !(showAbove || showBelow);
     setAnchorMode(null);
 
     const covered = state.stats ? state.stats.covered_classes : 0;

@@ -16,7 +16,7 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="./styles.css?v=7" />
+  <link rel="stylesheet" href="./styles.css?v=8" />
 </head>
 <body>
   <!-- ===================================================================== -->
@@ -242,8 +242,20 @@
       </section>
     </main>
 
-    <!-- Minimal Floating Bottom Dock (Dual dot-above & dot-below support) -->
+    <!-- Minimal Floating Bottom Dock (Dual dot-above & dot-below support, responsive 2-tier on mobile) -->
     <footer class="studio-dock-wrap">
+      <div class="dock-anchors glass-bar" id="dock-anchors" hidden>
+        <button type="button" class="dock-btn-ghost dock-anchor-btn" id="btn-anchor-above" hidden aria-pressed="false">
+          <span class="dot-ind dot-orange" aria-hidden="true"></span>
+          <span id="btn-anchor-above-text">نقطه بالا</span>
+        </button>
+
+        <button type="button" class="dock-btn-ghost dock-anchor-btn" id="btn-anchor-below" hidden aria-pressed="false">
+          <span class="dot-ind dot-teal" aria-hidden="true"></span>
+          <span id="btn-anchor-below-text">نقطه پایین</span>
+        </button>
+      </div>
+
       <div class="studio-dock glass-bar">
         <button type="button" class="dock-btn-icon" id="btn-prev" aria-label="حرف قبلی">
           <svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="m184.49 136.49l-80 80a12 12 0 0 1-17-17L159 128L87.51 56.49a12 12 0 1 1 17-17l80 80a12 12 0 0 1-.02 17"/></svg>
@@ -252,16 +264,6 @@
         <button type="button" class="dock-btn-ghost" id="btn-clear" disabled>
           <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M236 144a68.07 68.07 0 0 1-68 68H80a12 12 0 0 1 0-24h88a44 44 0 0 0 0-88H61l27.52 27.51a12 12 0 0 1-17 17l-48-48a12 12 0 0 1 0-17l48-48a12 12 0 1 1 17 17L61 76h107a68.08 68.08 0 0 1 68 68"/></svg>
           <span>پاک کن</span>
-        </button>
-
-        <button type="button" class="dock-btn-ghost" id="btn-anchor-above" hidden aria-pressed="false">
-          <span class="dot-ind dot-orange" aria-hidden="true"></span>
-          <span id="btn-anchor-above-text">نقطه بالا</span>
-        </button>
-
-        <button type="button" class="dock-btn-ghost" id="btn-anchor-below" hidden aria-pressed="false">
-          <span class="dot-ind dot-teal" aria-hidden="true"></span>
-          <span id="btn-anchor-below-text">نقطه پایین</span>
         </button>
 
         <button type="button" class="btn-apple-primary dock-primary" id="btn-next-save">
@@ -412,8 +414,8 @@
     <div class="toast-chip" id="toast-chip" hidden></div>
   </div>
 
-  <script src="./qr.js?v=7"></script>
-  <script src="./shaper.js?v=7"></script>
-  <script src="./app.js?v=7"></script>
+  <script src="./qr.js?v=8"></script>
+  <script src="./shaper.js?v=8"></script>
+  <script src="./app.js?v=8"></script>
 </body>
 </html>
